@@ -77,7 +77,7 @@ function buildUrl(url: string, params: RequestConfig["params"], baseUrl = "") {
 }
 
 /** Sign-in/out endpoints: a 401 here is a real answer, never a reason to refresh the session. */
-const isAuthEndpoint = (url: string) => /\/auth\/(login|register|otp\/(verify|resend)|refresh|logout)$/.test(url);
+const isAuthEndpoint = (url: string) => /\/auth\/(login|register|otp\/(verify|resend)|password\/(forgot|reset)|refresh|logout)$/.test(url);
 /** `me` is how the app asks "am I signed in?", so a 401 there is normal and must not raise the expiry alert. */
 const isSessionProbe = (url: string) => isAuthEndpoint(url) || /\/auth\/me$/.test(url);
 

@@ -27,11 +27,13 @@ import type {
 import type {
   AdminRegisterIn,
   ChallengeOut,
+  ForgotPasswordIn,
   HTTPValidationError,
   LoginIn,
   MessageOut,
   OtpVerifyIn,
   RegisterIn,
+  ResetPasswordIn,
   UserOut
 } from '../model';
 
@@ -485,6 +487,144 @@ export const useAuthVerifyOtp = <TError = HTTPValidationError,
         TContext
       > => {
       return useMutation(getAuthVerifyOtpMutationOptions(options), queryClient);
+    }
+    /**
+ * Password reset step 1: email a code. The answer is identical whether or not the email has an account.
+ * @summary Forgot Password
+ */
+export const authForgotPassword = (
+    forgotPasswordIn: ForgotPasswordIn,
+ options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
+) => {
+
+
+      return apiRequest<ChallengeOut>(
+      {url: `/api/v1/auth/password/forgot`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: forgotPasswordIn, signal
+    },
+      options);
+    }
+
+
+
+
+export const getAuthForgotPasswordMutationKey = () => ['authForgotPassword'] as const;
+
+export const getAuthForgotPasswordMutationOptions = <TError = HTTPValidationError,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof authForgotPassword>>, TError,AuthForgotPasswordMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+): UseMutationOptions<Awaited<ReturnType<typeof authForgotPassword>>, TError,AuthForgotPasswordMutationVariables, TContext> => {
+
+const mutationKey = getAuthForgotPasswordMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof authForgotPassword>>, AuthForgotPasswordMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  authForgotPassword(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type AuthForgotPasswordMutationResult = NonNullable<Awaited<ReturnType<typeof authForgotPassword>>>
+    export type AuthForgotPasswordMutationBody = ForgotPasswordIn
+    export type AuthForgotPasswordMutationError = HTTPValidationError
+    export type AuthForgotPasswordMutationVariables = {data: ForgotPasswordIn}
+
+    /**
+ * Password reset step 1: email a code. The answer is identical whether or not the email has an account.
+ * @summary Forgot Password
+ */
+export const useAuthForgotPassword = <TError = HTTPValidationError,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof authForgotPassword>>, TError,AuthForgotPasswordMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof authForgotPassword>>,
+        TError,
+        AuthForgotPasswordMutationVariables,
+        TContext
+      > => {
+      return useMutation(getAuthForgotPasswordMutationOptions(options), queryClient);
+    }
+    /**
+ * Password reset step 2: check the emailed code, set the new password, and sign every device out.
+ * @summary Reset Password
+ */
+export const authResetPassword = (
+    resetPasswordIn: ResetPasswordIn,
+ options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
+) => {
+
+
+      return apiRequest<MessageOut>(
+      {url: `/api/v1/auth/password/reset`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: resetPasswordIn, signal
+    },
+      options);
+    }
+
+
+
+
+export const getAuthResetPasswordMutationKey = () => ['authResetPassword'] as const;
+
+export const getAuthResetPasswordMutationOptions = <TError = HTTPValidationError,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof authResetPassword>>, TError,AuthResetPasswordMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+): UseMutationOptions<Awaited<ReturnType<typeof authResetPassword>>, TError,AuthResetPasswordMutationVariables, TContext> => {
+
+const mutationKey = getAuthResetPasswordMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof authResetPassword>>, AuthResetPasswordMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  authResetPassword(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type AuthResetPasswordMutationResult = NonNullable<Awaited<ReturnType<typeof authResetPassword>>>
+    export type AuthResetPasswordMutationBody = ResetPasswordIn
+    export type AuthResetPasswordMutationError = HTTPValidationError
+    export type AuthResetPasswordMutationVariables = {data: ResetPasswordIn}
+
+    /**
+ * Password reset step 2: check the emailed code, set the new password, and sign every device out.
+ * @summary Reset Password
+ */
+export const useAuthResetPassword = <TError = HTTPValidationError,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof authResetPassword>>, TError,AuthResetPasswordMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof authResetPassword>>,
+        TError,
+        AuthResetPasswordMutationVariables,
+        TContext
+      > => {
+      return useMutation(getAuthResetPasswordMutationOptions(options), queryClient);
     }
     /**
  * Rotate the refresh token and issue a new access token. A reused (already rotated) token revokes the session.

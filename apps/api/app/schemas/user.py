@@ -26,15 +26,25 @@ class AdminRegisterIn(RegisterIn):
     admin_code: str = Field(min_length=1, max_length=128, description="The server's ADMIN_SIGNUP_CODE")
 
 
+class ForgotPasswordIn(BaseModel):
+    email: EmailStr
+
+
 class OtpVerifyIn(BaseModel):
     code: str = Field(min_length=4, max_length=10, pattern=r"^\d+$")
+
+
+class ResetPasswordIn(OtpVerifyIn):
+    new_password: str = Field(min_length=8, max_length=72, description="8-72 characters, with a letter and a number")
+
+    _check = field_validator("new_password")(_strong)
 
 
 class ChallengeOut(BaseModel):
     """An emailed code is waiting. The browser keeps the matching httpOnly cookie."""
 
     email: EmailStr
-    purpose: Literal["login", "register"]
+    purpose: Literal["login", "register", "reset"]
     expires_in: int = Field(description="Seconds until the emailed code expires")
     resend_in: int = Field(description="Seconds before another code may be requested")
     resends_left: int

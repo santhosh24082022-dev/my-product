@@ -12,4 +12,5 @@ export type ChallengeOutPurpose = typeof ChallengeOutPurpose[keyof typeof Challe
 export const ChallengeOutPurpose = {
   login: 'login',
   register: 'register',
+  reset: 'reset',
 } as const;

@@ -20,12 +20,20 @@ const registerFields = z.object({
 });
 const passwordsMatch = { path: ["confirm"], message: "Passwords don't match" };
 
+export const forgotSchema = z.object({ email: z.email("Enter a valid email address") });
+
+export const resetSchema = z
+  .object({ new_password: password, confirm: z.string() })
+  .refine((v) => v.new_password === v.confirm, passwordsMatch);
+
 export const registerSchema = registerFields.refine((v) => v.password === v.confirm, passwordsMatch);
 
 export const adminRegisterSchema = registerFields
   .extend({ admin_code: z.string().trim().min(1, "Enter the admin code") })
   .refine((v) => v.password === v.confirm, passwordsMatch);
 
+export type ForgotValues = z.infer<typeof forgotSchema>;
+export type ResetValues = z.infer<typeof resetSchema>;
 export type LoginValues = z.infer<typeof loginSchema>;
 export type RegisterValues = z.infer<typeof registerSchema>;
 export type AdminRegisterValues = z.infer<typeof adminRegisterSchema>;

@@ -6,6 +6,7 @@ export const ROUTES = {
   home: "/",
   login: "/login",
   register: "/register",
+  forgotPassword: "/forgot-password",
   account: "/account",
   checkout: "/checkout",
   cart: "/cart",
@@ -41,7 +42,7 @@ export const PROTECTED_PREFIXES: { prefix: string; role?: RoleName }[] = [
 ];
 
 /** Only for signed-out visitors. */
-export const GUEST_ONLY: string[] = [ROUTES.login, ROUTES.register, ROUTES.adminLogin, ROUTES.adminRegister];
+export const GUEST_ONLY: string[] = [ROUTES.login, ROUTES.register, ROUTES.forgotPassword, ROUTES.adminLogin, ROUTES.adminRegister];
 
 export const OTP_LENGTH = 6; // keep in step with OTP_LENGTH on the API (OTP_LENGTH setting)
 

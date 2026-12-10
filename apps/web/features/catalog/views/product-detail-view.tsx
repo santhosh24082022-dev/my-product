@@ -11,11 +11,13 @@ import { discountPercent, effectivePrice, formatPrice } from "../../../lib/money
 import { ProductReviews } from "../../reviews/views/product-reviews";
 import { AddToCart } from "../../shop/views/add-to-cart";
 import { WishlistButton } from "../../shop/views/header-buttons";
+import { ImageLightbox } from "./image-lightbox";
 import { Badge, ProductImage } from "./ui";
 
 export function ProductDetailView({ slug }: { slug: string }) {
   const { data: p, isPending, error } = useCatalogGetProduct(slug);
   const [selected, setSelected] = useState(0);
+  const [zoom, setZoom] = useState(false);
   const router = useRouter();
   const goBack = () => (window.history.length > 1 ? router.back() : router.push(ROUTES.products));
 
@@ -45,9 +47,18 @@ export function ProductDetailView({ slug }: { slug: string }) {
         <Link href={ROUTES.products} className="hover:underline">Products</Link>
         {p.category && <> / <Link href={`${ROUTES.products}?category=${p.category.slug}`} className="hover:underline">{p.category.name}</Link></>}
       </nav>
+      {zoom && p.images.length > 0 && (
+        <ImageLightbox images={p.images} index={Math.min(selected, p.images.length - 1)} alt={p.name} onIndex={setSelected} onClose={() => setZoom(false)} />
+      )}
       <div className="grid gap-8 md:grid-cols-2">
         <div className="space-y-3">
-          <ProductImage src={image?.url} alt={p.name} className="aspect-square w-full rounded-card" />
+          {image ? (
+            <button type="button" onClick={() => setZoom(true)} aria-label="View larger image" className="block w-full cursor-zoom-in">
+              <ProductImage src={image.url} alt={p.name} className="aspect-square w-full rounded-card" />
+            </button>
+          ) : (
+            <ProductImage alt={p.name} className="aspect-square w-full rounded-card" />
+          )}
           {p.images.length > 1 && (
             <div className="flex gap-2 overflow-x-auto">
               {p.images.map((img, i) => (

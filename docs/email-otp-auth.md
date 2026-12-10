@@ -52,6 +52,19 @@ cd apps/api && .venv/bin/python -m scripts.create_admin you@gmail.com "Your Name
 
 Run it again to reset that admin's password (it also clears any lockout). Existing phone-only customers have no password and can't sign in; they can register with their email.
 
+## Forgot password
+
+1. `POST /auth/password/forgot {email}` emails a code (purpose `reset`) and sets the usual `otp_challenge` cookie.
+   The answer is identical for unknown or deactivated emails (same shape and cookie, no email sent, no code works), so
+   the endpoint can't be used to find out who has an account.
+2. `POST /auth/password/reset {code, new_password}` checks the code with the same rules as sign-in (expiry, 5 attempts,
+   single use) and sets the new password. It also revokes every refresh token (all devices are signed out), clears any
+   lockout, and does **not** sign the user in: they sign in normally afterwards (password, then a code).
+3. Resend uses the shared `POST /auth/otp/resend` (same cooldown and cap).
+
+A reset code can't be used at `/auth/otp/verify`, and a sign-in code can't be used to reset. Web: `/forgot-password`,
+linked from the sign-in form (customers and admins alike).
+
 ## Web
 
 `/login`, `/register` and `/admin/login` share `features/auth` (`use-email-otp.ts` is the code step). Admin pages and the dashboard stay behind the role check in `proxy.ts` and the API.

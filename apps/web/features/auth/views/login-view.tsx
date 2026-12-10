@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+import { ROUTES } from "@repo/config";
 import { Button } from "@repo/ui/button";
 import { Field } from "@repo/ui/field";
 import { Input } from "@repo/ui/input";
@@ -24,6 +26,11 @@ export function LoginView() {
       <Field label="Password" htmlFor="password" error={formState.errors.password?.message}>
         <PasswordInput id="password" autoComplete="current-password" disabled={busy} invalid={!!formState.errors.password} {...register("password")} />
       </Field>
+      <div className="-mt-2 text-right">
+        <Link href={ROUTES.forgotPassword} className="text-sm font-medium text-primary hover:underline">
+          Forgot password?
+        </Link>
+      </div>
       <Button type="submit" loading={busy} className="w-full">
         Continue
       </Button>

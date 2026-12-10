@@ -28,7 +28,17 @@ from app.core.security import (
 from app.db.session import get_db
 from app.models import OtpChallenge, RefreshToken, Role, User
 from app.models.user import ROLE_ADMIN, ROLE_USER
-from app.schemas.user import AdminRegisterIn, ChallengeOut, LoginIn, MessageOut, OtpVerifyIn, RegisterIn, UserOut
+from app.schemas.user import (
+    AdminRegisterIn,
+    ChallengeOut,
+    ForgotPasswordIn,
+    LoginIn,
+    MessageOut,
+    OtpVerifyIn,
+    RegisterIn,
+    ResetPasswordIn,
+    UserOut,
+)
 from app.services.mailer import send_otp_email
 from app.services.rate_limit import rate_limit
 
@@ -119,7 +129,7 @@ def _email_code(db: Session, to: str, code: str, purpose: str) -> None:
 
 def _open_challenge(
     db: Session, response: Response, purpose: str, email: str, user: Optional[User] = None,
-    name: Optional[str] = None, password_hash: Optional[str] = None, role: Optional[str] = None,
+    name: Optional[str] = None, password_hash: Optional[str] = None, role: Optional[str] = None, send: bool = True,
 ) -> ChallengeOut:
     """Start a fresh challenge for this email (any earlier one is voided), email the code, set the cookie."""
     now = utcnow()
@@ -133,7 +143,8 @@ def _open_challenge(
     )
     db.add(ch)
     db.flush()
-    _email_code(db, email, code, purpose)
+    if send:
+        _email_code(db, email, code, purpose)
     db.commit()
     _set_cookie(response, settings.challenge_cookie_name, token, settings.challenge_minutes * 60)
     return _challenge_out(ch)
@@ -152,6 +163,32 @@ def _current_challenge(request: Request, db: Session) -> OtpChallenge:
     if ch is None or ch.used_at is not None or as_aware(ch.expires_at) <= utcnow():
         raise expired
     return ch
+
+
+def _consume_code(db: Session, ch: OtpChallenge, code: str, user: Optional[User]) -> None:
+    """Check an emailed code and use it up (single use, attempt-limited). Raises the matching error otherwise."""
+    now = utcnow()
+    if as_aware(ch.code_expires_at) <= now:
+        raise _fail(400, "code_expired", "This code has expired. Request a new one.")
+
+    ch.attempts += 1
+    if not hmac.compare_digest(hash_otp(ch.jti, code), ch.code_hash):
+        left = settings.otp_max_attempts - ch.attempts
+        if left <= 0:  # burn the code so it can't be guessed further
+            ch.used_at = now
+            db.commit()
+            if user:
+                _register_failure(db, user)
+                _check_not_locked(user)
+            raise _fail(429, "too_many_attempts", "Too many incorrect codes. Please start again.")
+        db.commit()
+        raise _fail(400, "invalid_code", f"That code is incorrect. {left} attempt(s) left.")
+
+    # single use, even under concurrent requests
+    claimed = db.execute(update(OtpChallenge).where(OtpChallenge.id == ch.id, OtpChallenge.used_at.is_(None)).values(used_at=now))
+    if claimed.rowcount == 0:
+        db.rollback()
+        raise _fail(401, "challenge_expired", "Your sign-in session expired. Please start again.")
 
 
 # ---- endpoints ---------------------------------------------------------------------------------
@@ -201,33 +238,14 @@ def login(data: LoginIn, response: Response, db: Session = Depends(get_db)):
 def verify_otp(data: OtpVerifyIn, request: Request, response: Response, db: Session = Depends(get_db)):
     """Step 2: check the emailed code on the server. Only now is a session issued."""
     ch = _current_challenge(request, db)
+    if ch.purpose not in ("login", "register"):  # e.g. a password-reset code can't be used to sign in
+        raise _fail(401, "challenge_expired", "Your sign-in session expired. Please start again.")
     user = db.get(User, ch.user_id) if ch.user_id else None
     if ch.purpose == "login":
         if not user or not user.is_active:
             raise _fail(403, "deactivated", "This account has been deactivated.")
         _check_not_locked(user)
-    now = utcnow()
-    if as_aware(ch.code_expires_at) <= now:
-        raise _fail(400, "code_expired", "This code has expired. Request a new one.")
-
-    ch.attempts += 1
-    if not hmac.compare_digest(hash_otp(ch.jti, data.code), ch.code_hash):
-        left = settings.otp_max_attempts - ch.attempts
-        if left <= 0:  # burn the code so it can't be guessed further
-            ch.used_at = now
-            db.commit()
-            if user:
-                _register_failure(db, user)
-                _check_not_locked(user)
-            raise _fail(429, "too_many_attempts", "Too many incorrect codes. Please start again.")
-        db.commit()
-        raise _fail(400, "invalid_code", f"That code is incorrect. {left} attempt(s) left.")
-
-    # single use, even under concurrent requests
-    claimed = db.execute(update(OtpChallenge).where(OtpChallenge.id == ch.id, OtpChallenge.used_at.is_(None)).values(used_at=now))
-    if claimed.rowcount == 0:
-        db.rollback()
-        raise _fail(401, "challenge_expired", "Your sign-in session expired. Please start again.")
+    _consume_code(db, ch, data.code, user)
 
     if ch.purpose == "register":
         if db.scalar(select(User).where(func.lower(User.email) == ch.email)):
@@ -266,6 +284,36 @@ def resend_otp(request: Request, response: Response, db: Session = Depends(get_d
     _email_code(db, ch.email, code, ch.purpose)
     db.commit()
     return _challenge_out(ch)
+
+
+@router.post("/password/forgot", response_model=ChallengeOut, status_code=202, dependencies=[Depends(rate_limit)])
+def forgot_password(data: ForgotPasswordIn, response: Response, db: Session = Depends(get_db)):
+    """Password reset step 1: email a code. The answer is identical whether or not the email has an account."""
+    email = data.email.lower()
+    user = db.scalar(select(User).where(func.lower(User.email) == email))
+    if user and user.is_active:
+        return _open_challenge(db, response, "reset", email, user=user)
+    # Unknown or deactivated: look the same from outside (same shape, cookie, timing). No email goes out, so no code works.
+    return _open_challenge(db, response, "reset", email, send=False)
+
+
+@router.post("/password/reset", response_model=MessageOut, dependencies=[Depends(rate_limit)])
+def reset_password(data: ResetPasswordIn, request: Request, response: Response, db: Session = Depends(get_db)):
+    """Password reset step 2: check the emailed code, set the new password, and sign every device out."""
+    ch = _current_challenge(request, db)
+    if ch.purpose != "reset":
+        raise _fail(401, "challenge_expired", "Your reset session expired. Please start again.")
+    user = db.get(User, ch.user_id) if ch.user_id else None
+    _consume_code(db, ch, data.code, user)
+    if not user or not user.is_active:  # only reachable for an account with no real code; keep the answer generic
+        raise _fail(400, "invalid_code", "That code is incorrect.")
+    user.hashed_password = hash_password(data.new_password)
+    user.failed_attempts, user.locked_until = 0, None  # proving the mailbox also clears a lockout
+    db.commit()
+    _revoke_all(db, user.id)
+    _clear_session(response)
+    response.delete_cookie(settings.challenge_cookie_name, path="/")
+    return MessageOut(message="Your password has been changed. Please sign in.")
 
 
 @router.post("/refresh", response_model=UserOut, dependencies=[Depends(rate_limit)])
