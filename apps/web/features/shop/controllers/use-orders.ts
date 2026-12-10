@@ -15,7 +15,7 @@ export function useOrderList() {
   return { data: q.data, isPending: q.isPending, error: q.error, page, setPage };
 }
 
-export function useOrderDetail(orderId: number) {
+export function useOrderDetail(orderId: string) {
   const qc = useQueryClient();
   const params = useSearchParams();
   const returnedFromStripe = params.get("paid") === "1";

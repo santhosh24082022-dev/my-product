@@ -1,3 +1,4 @@
+import uuid
 import math
 from typing import List, Optional
 
@@ -19,7 +20,7 @@ router = APIRouter(prefix="/admin", tags=["admin-engagement"], dependencies=[Dep
 @router.get("/reviews", response_model=AdminReviewPage, summary="All reviews for moderation, newest first")
 def list_reviews(
     rating: Optional[int] = Query(default=None, ge=1, le=5),
-    product_id: Optional[int] = None,
+    product_id: Optional[uuid.UUID] = None,
     page: int = Query(default=1, ge=1),
     page_size: int = Query(default=15, ge=1, le=100),
     db: Session = Depends(get_db),
@@ -30,7 +31,7 @@ def list_reviews(
     if product_id:
         stmt = stmt.where(Review.product_id == product_id)
     total = db.scalar(select(func.count()).select_from(stmt.subquery())) or 0
-    rows = db.scalars(stmt.order_by(Review.id.desc()).offset((page - 1) * page_size).limit(page_size)).all()
+    rows = db.scalars(stmt.order_by(Review.created_at.desc(), Review.id.desc()).offset((page - 1) * page_size).limit(page_size)).all()
     names = {p.id: p.name for p in db.scalars(select(Product).where(Product.id.in_({r.product_id for r in rows})))} if rows else {}
     items = [
         AdminReviewOut(
@@ -43,7 +44,7 @@ def list_reviews(
 
 
 @router.delete("/reviews/{review_id}", status_code=204, summary="Remove a review")
-def delete_review(review_id: int, db: Session = Depends(get_db)):
+def delete_review(review_id: uuid.UUID, db: Session = Depends(get_db)):
     r = db.get(Review, review_id)
     if not r:
         raise HTTPException(404, "Review not found")
@@ -55,7 +56,7 @@ def delete_review(review_id: int, db: Session = Depends(get_db)):
 # ---- coupons -----------------------------------------------------------------------------------
 @router.get("/coupons", response_model=List[CouponOut], summary="All coupons, newest first")
 def list_coupons(db: Session = Depends(get_db)):
-    return db.scalars(select(Coupon).order_by(Coupon.id.desc())).all()
+    return db.scalars(select(Coupon).order_by(Coupon.created_at.desc(), Coupon.id.desc())).all()
 
 
 @router.post("/coupons", response_model=CouponOut, status_code=201, summary="Create a coupon")
@@ -74,7 +75,7 @@ def create_coupon(body: CouponCreate, db: Session = Depends(get_db)):
 
 
 @router.put("/coupons/{coupon_id}", response_model=CouponOut, summary="Edit a coupon (the code can't change)")
-def update_coupon(coupon_id: int, body: CouponBase, db: Session = Depends(get_db)):
+def update_coupon(coupon_id: uuid.UUID, body: CouponBase, db: Session = Depends(get_db)):
     coupon = db.get(Coupon, coupon_id)
     if not coupon:
         raise HTTPException(404, "Coupon not found")
@@ -87,7 +88,7 @@ def update_coupon(coupon_id: int, body: CouponBase, db: Session = Depends(get_db
 
 
 @router.delete("/coupons/{coupon_id}", status_code=204, summary="Delete a coupon that was never used")
-def delete_coupon(coupon_id: int, db: Session = Depends(get_db)):
+def delete_coupon(coupon_id: uuid.UUID, db: Session = Depends(get_db)):
     coupon = db.get(Coupon, coupon_id)
     if not coupon:
         raise HTTPException(404, "Coupon not found")

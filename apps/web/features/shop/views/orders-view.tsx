@@ -8,6 +8,7 @@ import { useAuthGuard } from "../../auth/controllers/use-auth-guard";
 import { Pager, ProductImage } from "../../catalog/views/ui";
 import { useOrderList } from "../controllers/use-orders";
 import { BACK_TO_ACCOUNT, EmptyState, PageShell, StatusBadge } from "./ui";
+import { shortId } from "../../../lib/ids";
 
 export function OrdersView() {
   const { allowed } = useAuthGuard();
@@ -26,7 +27,7 @@ export function OrdersView() {
             <Link href={`${ROUTES.orders}/${o.id}`} className="flex items-center gap-4 rounded-card border border-border bg-card p-3 transition hover:shadow-md">
               <ProductImage src={o.preview_image} alt="" className="size-16 shrink-0 rounded-lg" />
               <div className="min-w-0 flex-1">
-                <div className="font-medium">Order #{o.id}</div>
+                <div className="font-medium">Order #{shortId(o.id)}</div>
                 <div className="text-sm text-muted-foreground">
                   {new Date(o.created_at).toLocaleDateString(undefined, { dateStyle: "medium" })} · {o.item_count} {o.item_count === 1 ? "item" : "items"} · {o.payment_method === "cod" ? "Cash on delivery" : "Card"}
                 </div>

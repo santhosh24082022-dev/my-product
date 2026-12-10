@@ -8,7 +8,7 @@
 
 export interface OrderEventOut {
   created_at: string;
-  id: number;
+  id: string;
   note: string | null;
   status: string;
 }

@@ -1,3 +1,4 @@
+import uuid
 import re
 import unicodedata
 from typing import Optional, Type
@@ -11,7 +12,7 @@ def slugify(text: str) -> str:
     return re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-") or "item"
 
 
-def unique_slug(db: Session, model: Type, text: str, exclude_id: Optional[int] = None) -> str:
+def unique_slug(db: Session, model: Type, text: str, exclude_id: Optional[uuid.UUID] = None) -> str:
     """slug, slug-2, slug-3… whichever is free (ignoring the row being edited)."""
     base = slugify(text)
     slug, n = base, 1

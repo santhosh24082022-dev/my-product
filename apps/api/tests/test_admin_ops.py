@@ -1,3 +1,4 @@
+from tests.conftest import MISSING  # noqa: E402
 import uuid
 from datetime import datetime, timezone
 
@@ -59,7 +60,7 @@ def test_admin_cancel_restocks(client, db, admin, me, shirt):
     db.expire_all()
     assert db.get(Product, shirt.id).stock == 5 and db.get(Product, shirt.id).sold_count == 0
     assert status(client, admin, oid, "processing").status_code == 409  # cancelled is final
-    assert client.get("/api/v1/admin/orders/999", headers=admin[0]).status_code == 404
+    assert client.get(f"/api/v1/admin/orders/{MISSING}", headers=admin[0]).status_code == 404
     assert status(client, admin, oid, "bogus").status_code == 422
 
 
@@ -67,7 +68,7 @@ def test_card_orders_cannot_be_cancelled_by_admin_once_paid(client, db, admin, m
     from app.services import orders as svc
 
     oid = make_order(client, me, shirt)
-    order = db.get(Order, oid)
+    order = db.get(Order, uuid.UUID(oid))
     order.payment_method = "stripe"
     db.commit()
     assert client.get(f"/api/v1/admin/orders/{oid}", headers=admin[0]).json()["next_statuses"] == ["cancelled"]  # unpaid card order
@@ -79,33 +80,34 @@ def test_card_orders_cannot_be_cancelled_by_admin_once_paid(client, db, admin, m
 
 def test_order_list_filters(client, db, admin, me, shirt, shoe):
     a = address(client, me)
+    ids = []
     for p in (shirt, shoe):
         add(client, me, p)
-        place(client, me, a["id"])
+        ids.append(place(client, me, a["id"]).json()["order"]["id"])
     other = headers_for(db, "+9199")
     db.query(User).filter_by(phone="+9199").one().full_name = "Zoya"
     db.commit()
     a2 = address(client, other)
     add(client, other, shirt)
-    place(client, other, a2["id"])
+    ids.append(place(client, other, a2["id"]).json()["order"]["id"])
     h = admin[0]
     assert client.get("/api/v1/admin/orders", headers=h).json()["total"] == 3
     assert client.get("/api/v1/admin/orders?q=zoya", headers=h).json()["total"] == 1
     assert client.get("/api/v1/admin/orders?q=%2B911", headers=h).json()["total"] == 2
-    assert client.get("/api/v1/admin/orders?q=%232", headers=h).json()["items"][0]["id"] == 2
-    status(client, admin, 1, "processing")
+    assert client.get(f"/api/v1/admin/orders?q=%23{ids[1][:8]}", headers=h).json()["items"][0]["id"] == ids[1]  # order number = start of the id
+    status(client, admin, ids[0], "processing")
     page = client.get("/api/v1/admin/orders?status=processing", headers=h).json()
-    assert [i["id"] for i in page["items"]] == [1] and page["items"][0]["customer"]["phone"] == "+911"
+    assert [i["id"] for i in page["items"]] == [ids[0]] and page["items"][0]["customer"]["phone"] == "+911"
     assert client.get("/api/v1/admin/orders?page_size=2", headers=h).json()["pages"] == 2
 
 
 def test_users_list_and_deactivate(client, db, admin, me, shirt):
-    make_order(client, me, shirt, qty=2)
+    oid = make_order(client, me, shirt, qty=2)
     h, adm = admin
     users = client.get("/api/v1/admin/users", headers=h).json()
     cust = next(u for u in users["items"] if u["phone"] == "+911")
     assert cust["order_count"] == 1 and cust["total_spent"] == 0  # pending COD isn't confirmed revenue yet
-    status(client, admin, 1, "processing")
+    status(client, admin, oid, "processing")
     cust = next(u for u in client.get("/api/v1/admin/users?q=%2B911", headers=h).json()["items"])
     assert cust["total_spent"] == 100000  # 2 shirts: free shipping and cust["role_name"] == "user"
     assert client.get("/api/v1/admin/users?role=admin", headers=h).json()["total"] == 1
@@ -121,7 +123,7 @@ def test_users_list_and_deactivate(client, db, admin, me, shirt):
     assert db.query(RefreshToken).filter_by(jti="j1").one().revoked_at is not None
     assert client.put(f"/api/v1/admin/users/{cust['id']}/active", json={"is_active": True}, headers=h).json()["is_active"] is True
     assert client.put(f"/api/v1/admin/users/{uuid.uuid4()}/active", json={"is_active": True}, headers=h).status_code == 404
-    assert client.put("/api/v1/admin/users/999/active", json={"is_active": True}, headers=h).status_code == 422  # ids are UUIDs now
+    assert client.put("/api/v1/admin/users/999/active", json={"is_active": True}, headers=h).status_code == 422  # ids are UUIDs now (and the old numbers are not valid ones)
     assert uuid.UUID(cust["id"]).version == 4  # never a guessable sequence number
 
 

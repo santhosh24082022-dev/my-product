@@ -35,7 +35,7 @@ function Badge({ n }: { n: number }) {
 }
 
 /** Heart toggle for product cards and the product page. */
-export function WishlistButton({ productId, className }: { productId: number; className?: string }) {
+export function WishlistButton({ productId, className }: { productId: string; className?: string }) {
   const { has, toggle, busy } = useWishlist();
   const on = has(productId);
   return (

@@ -11,7 +11,7 @@ export interface CouponOut {
   code: string;
   discount_type: CouponOutDiscountType;
   expires_at: string | null;
-  id: number;
+  id: string;
   is_active: boolean;
   max_uses: number | null;
   /**

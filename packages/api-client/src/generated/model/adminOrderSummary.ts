@@ -11,7 +11,7 @@ export interface AdminOrderSummary {
   created_at: string;
   currency: string;
   customer: CustomerRef;
-  id: number;
+  id: string;
   item_count: number;
   payment_method: string;
   payment_status: string;

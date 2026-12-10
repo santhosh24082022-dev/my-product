@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef } from "react";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
 
-type Img = { id: number; url: string };
+type Img = { id: string; url: string };
 
 const SWIPE_PX = 50;
 

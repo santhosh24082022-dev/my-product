@@ -9,7 +9,7 @@
 export interface OrderSummary {
   created_at: string;
   currency: string;
-  id: number;
+  id: string;
   item_count: number;
   payment_method: string;
   preview_image: string | null;

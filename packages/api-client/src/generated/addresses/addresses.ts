@@ -213,7 +213,7 @@ export const useAddressesCreateAddress = <TError = HTTPValidationError,
  * @summary Delete an address (past orders keep their own copy)
  */
 export const addressesDeleteAddress = (
-    addressId: number,
+    addressId: string,
  options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
 ) => {
 
@@ -259,7 +259,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type AddressesDeleteAddressMutationResult = NonNullable<Awaited<ReturnType<typeof addressesDeleteAddress>>>
 
     export type AddressesDeleteAddressMutationError = HTTPValidationError
-    export type AddressesDeleteAddressMutationVariables = {addressId: number}
+    export type AddressesDeleteAddressMutationVariables = {addressId: string}
 
     /** @summary Delete an address (past orders keep their own copy) */
 export const useAddressesDeleteAddress = <TError = HTTPValidationError,
@@ -276,7 +276,7 @@ export const useAddressesDeleteAddress = <TError = HTTPValidationError,
  * @summary Update an address
  */
 export const addressesUpdateAddress = (
-    addressId: number,
+    addressId: string,
     addressIn: AddressIn,
  options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
 ) => {
@@ -325,7 +325,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type AddressesUpdateAddressMutationResult = NonNullable<Awaited<ReturnType<typeof addressesUpdateAddress>>>
     export type AddressesUpdateAddressMutationBody = AddressIn
     export type AddressesUpdateAddressMutationError = HTTPValidationError
-    export type AddressesUpdateAddressMutationVariables = {addressId: number;data: AddressIn}
+    export type AddressesUpdateAddressMutationVariables = {addressId: string;data: AddressIn}
 
     /** @summary Update an address */
 export const useAddressesUpdateAddress = <TError = HTTPValidationError,

@@ -159,7 +159,7 @@ export function useReviewsListReviews<TData = Awaited<ReturnType<typeof reviewsL
  * @summary Delete my review
  */
 export const reviewsDeleteReview = (
-    productId: number,
+    productId: string,
  options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
 ) => {
 
@@ -205,7 +205,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type ReviewsDeleteReviewMutationResult = NonNullable<Awaited<ReturnType<typeof reviewsDeleteReview>>>
 
     export type ReviewsDeleteReviewMutationError = HTTPValidationError
-    export type ReviewsDeleteReviewMutationVariables = {productId: number}
+    export type ReviewsDeleteReviewMutationVariables = {productId: string}
 
     /** @summary Delete my review */
 export const useReviewsDeleteReview = <TError = HTTPValidationError,
@@ -222,7 +222,7 @@ export const useReviewsDeleteReview = <TError = HTTPValidationError,
  * @summary Can I review this product, and what did I write?
  */
 export const reviewsMyReview = (
-    productId: number,
+    productId: string,
  options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
 ) => {
 
@@ -236,14 +236,14 @@ export const reviewsMyReview = (
 
 
 
-export const getReviewsMyReviewQueryKey = (productId: number,) => {
+export const getReviewsMyReviewQueryKey = (productId: string,) => {
     return [
     `/api/v1/products/${productId}/review`
     ] as const;
     }
 
 
-export const getReviewsMyReviewQueryOptions = <TData = Awaited<ReturnType<typeof reviewsMyReview>>, TError = HTTPValidationError>(productId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof reviewsMyReview>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+export const getReviewsMyReviewQueryOptions = <TData = Awaited<ReturnType<typeof reviewsMyReview>>, TError = HTTPValidationError>(productId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof reviewsMyReview>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
@@ -267,7 +267,7 @@ export type ReviewsMyReviewQueryError = HTTPValidationError
 
 /** @summary Can I review this product, and what did I write? */
 export function useReviewsMyReview<TData = Awaited<ReturnType<typeof reviewsMyReview>>, TError = HTTPValidationError>(
- productId: number, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof reviewsMyReview>>, TError, TData>> & Pick<
+ productId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof reviewsMyReview>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof reviewsMyReview>>,
           TError,
@@ -278,7 +278,7 @@ export function useReviewsMyReview<TData = Awaited<ReturnType<typeof reviewsMyRe
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary Can I review this product, and what did I write? */
 export function useReviewsMyReview<TData = Awaited<ReturnType<typeof reviewsMyReview>>, TError = HTTPValidationError>(
- productId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof reviewsMyReview>>, TError, TData>> & Pick<
+ productId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof reviewsMyReview>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof reviewsMyReview>>,
           TError,
@@ -289,12 +289,12 @@ export function useReviewsMyReview<TData = Awaited<ReturnType<typeof reviewsMyRe
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary Can I review this product, and what did I write? */
 export function useReviewsMyReview<TData = Awaited<ReturnType<typeof reviewsMyReview>>, TError = HTTPValidationError>(
- productId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof reviewsMyReview>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ productId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof reviewsMyReview>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary Can I review this product, and what did I write? */
 export function useReviewsMyReview<TData = Awaited<ReturnType<typeof reviewsMyReview>>, TError = HTTPValidationError>(
- productId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof reviewsMyReview>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ productId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof reviewsMyReview>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
@@ -314,7 +314,7 @@ export function useReviewsMyReview<TData = Awaited<ReturnType<typeof reviewsMyRe
  * @summary Write or edit my review (delivered purchases only)
  */
 export const reviewsSaveReview = (
-    productId: number,
+    productId: string,
     reviewIn: ReviewIn,
  options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
 ) => {
@@ -363,7 +363,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type ReviewsSaveReviewMutationResult = NonNullable<Awaited<ReturnType<typeof reviewsSaveReview>>>
     export type ReviewsSaveReviewMutationBody = ReviewIn
     export type ReviewsSaveReviewMutationError = HTTPValidationError
-    export type ReviewsSaveReviewMutationVariables = {productId: number;data: ReviewIn}
+    export type ReviewsSaveReviewMutationVariables = {productId: string;data: ReviewIn}
 
     /** @summary Write or edit my review (delivered purchases only) */
 export const useReviewsSaveReview = <TError = HTTPValidationError,

@@ -1,3 +1,6 @@
+import json
+import uuid
+
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
@@ -11,6 +14,13 @@ from app.db.session import get_db
 from app.main import app
 from app.services.rate_limit import reset_rate_limits
 from app.services.seed import seed_roles
+
+
+MISSING = "00000000-0000-4000-8000-000000000000"  # a well-formed id that matches nothing
+
+# Tests pass model ids (UUID objects) straight into JSON request bodies; send them as the strings the API expects.
+_json_default = json.JSONEncoder.default
+json.JSONEncoder.default = lambda self, o: str(o) if isinstance(o, uuid.UUID) else _json_default(self, o)
 
 
 @pytest.fixture()

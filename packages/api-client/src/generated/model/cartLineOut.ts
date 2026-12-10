@@ -14,7 +14,7 @@ export interface CartLineOut {
   line_total: number;
   name: string;
   original_price: number;
-  product_id: number;
+  product_id: string;
   quantity: number;
   sku: string;
   slug: string;

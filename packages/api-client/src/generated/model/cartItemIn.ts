@@ -7,7 +7,7 @@
  */
 
 export interface CartItemIn {
-  product_id: number;
+  product_id: string;
   /**
      * @minimum 1
      * @maximum 100

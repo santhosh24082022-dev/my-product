@@ -7,7 +7,7 @@
  */
 
 export interface ImageOut {
-  id: number;
+  id: string;
   position: number;
   url: string;
 }

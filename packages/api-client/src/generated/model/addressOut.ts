@@ -10,7 +10,7 @@ export interface AddressOut {
   city: string;
   country: string;
   full_name: string;
-  id: number;
+  id: string;
   is_default: boolean;
   line1: string;
   line2: string | null;

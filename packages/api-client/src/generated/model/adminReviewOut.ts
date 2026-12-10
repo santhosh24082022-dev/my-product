@@ -11,8 +11,8 @@ export interface AdminReviewOut {
   author: string;
   comment: string | null;
   created_at: string;
-  id: number;
-  product_id: number;
+  id: string;
+  product_id: string;
   product_name: string;
   rating: number;
   title: string | null;

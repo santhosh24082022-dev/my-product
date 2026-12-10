@@ -470,7 +470,7 @@ export const useOrdersPlaceOrder = <TError = HTTPValidationError,
  * @summary One of my orders
  */
 export const ordersGetOrder = (
-    orderId: number,
+    orderId: string,
  options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
 ) => {
 
@@ -484,14 +484,14 @@ export const ordersGetOrder = (
 
 
 
-export const getOrdersGetOrderQueryKey = (orderId: number,) => {
+export const getOrdersGetOrderQueryKey = (orderId: string,) => {
     return [
     `/api/v1/orders/${orderId}`
     ] as const;
     }
 
 
-export const getOrdersGetOrderQueryOptions = <TData = Awaited<ReturnType<typeof ordersGetOrder>>, TError = HTTPValidationError>(orderId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof ordersGetOrder>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+export const getOrdersGetOrderQueryOptions = <TData = Awaited<ReturnType<typeof ordersGetOrder>>, TError = HTTPValidationError>(orderId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof ordersGetOrder>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
@@ -515,7 +515,7 @@ export type OrdersGetOrderQueryError = HTTPValidationError
 
 /** @summary One of my orders */
 export function useOrdersGetOrder<TData = Awaited<ReturnType<typeof ordersGetOrder>>, TError = HTTPValidationError>(
- orderId: number, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof ordersGetOrder>>, TError, TData>> & Pick<
+ orderId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof ordersGetOrder>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof ordersGetOrder>>,
           TError,
@@ -526,7 +526,7 @@ export function useOrdersGetOrder<TData = Awaited<ReturnType<typeof ordersGetOrd
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary One of my orders */
 export function useOrdersGetOrder<TData = Awaited<ReturnType<typeof ordersGetOrder>>, TError = HTTPValidationError>(
- orderId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof ordersGetOrder>>, TError, TData>> & Pick<
+ orderId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof ordersGetOrder>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof ordersGetOrder>>,
           TError,
@@ -537,12 +537,12 @@ export function useOrdersGetOrder<TData = Awaited<ReturnType<typeof ordersGetOrd
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary One of my orders */
 export function useOrdersGetOrder<TData = Awaited<ReturnType<typeof ordersGetOrder>>, TError = HTTPValidationError>(
- orderId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof ordersGetOrder>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ orderId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof ordersGetOrder>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary One of my orders */
 export function useOrdersGetOrder<TData = Awaited<ReturnType<typeof ordersGetOrder>>, TError = HTTPValidationError>(
- orderId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof ordersGetOrder>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ orderId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof ordersGetOrder>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
@@ -562,7 +562,7 @@ export function useOrdersGetOrder<TData = Awaited<ReturnType<typeof ordersGetOrd
  * @summary Cancel an order that hasn't been processed yet
  */
 export const ordersCancel = (
-    orderId: number,
+    orderId: string,
  options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
 ) => {
 
@@ -608,7 +608,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type OrdersCancelMutationResult = NonNullable<Awaited<ReturnType<typeof ordersCancel>>>
 
     export type OrdersCancelMutationError = HTTPValidationError
-    export type OrdersCancelMutationVariables = {orderId: number}
+    export type OrdersCancelMutationVariables = {orderId: string}
 
     /** @summary Cancel an order that hasn't been processed yet */
 export const useOrdersCancel = <TError = HTTPValidationError,
@@ -626,7 +626,7 @@ export const useOrdersCancel = <TError = HTTPValidationError,
  * @summary Re-check a card payment with Stripe
  */
 export const ordersSyncPayment = (
-    orderId: number,
+    orderId: string,
  options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
 ) => {
 
@@ -672,7 +672,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type OrdersSyncPaymentMutationResult = NonNullable<Awaited<ReturnType<typeof ordersSyncPayment>>>
 
     export type OrdersSyncPaymentMutationError = HTTPValidationError
-    export type OrdersSyncPaymentMutationVariables = {orderId: number}
+    export type OrdersSyncPaymentMutationVariables = {orderId: string}
 
     /**
  * Safety net for when the webhook is slow or unreachable (e.g. local development).

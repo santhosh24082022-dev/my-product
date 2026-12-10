@@ -11,7 +11,7 @@ export interface ReviewOut {
   author: string;
   comment: string | null;
   created_at: string;
-  id: number;
+  id: string;
   rating: number;
   title: string | null;
 }

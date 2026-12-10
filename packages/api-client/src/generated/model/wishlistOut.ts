@@ -9,5 +9,5 @@ import type { ProductOut } from './productOut';
 
 export interface WishlistOut {
   items: ProductOut[];
-  product_ids: number[];
+  product_ids: string[];
 }

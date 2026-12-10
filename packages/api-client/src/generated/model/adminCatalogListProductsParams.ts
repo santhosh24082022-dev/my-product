@@ -8,7 +8,7 @@
 
 export type AdminCatalogListProductsParams = {
   q?: string | null;
-  category_id?: number | null;
+  category_id?: string | null;
   status?: string | null;
   /** @minimum 1 */
   page?: number;

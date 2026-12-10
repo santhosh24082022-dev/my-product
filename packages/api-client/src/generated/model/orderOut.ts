@@ -16,7 +16,7 @@ export interface OrderOut {
   currency: string;
   discount: number;
   events: OrderEventOut[];
-  id: number;
+  id: string;
   items: OrderItemOut[];
   payment_method: string;
   /** pending | succeeded | failed | refunded */

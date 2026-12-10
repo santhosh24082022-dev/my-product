@@ -35,7 +35,7 @@ export function useAdminOrderList() {
   };
 }
 
-export function useAdminOrderDetail(orderId: number) {
+export function useAdminOrderDetail(orderId: string) {
   const qc = useQueryClient();
   const order = useAdminOrdersGetOrder(orderId);
   const update = useAdminOrdersSetStatus();

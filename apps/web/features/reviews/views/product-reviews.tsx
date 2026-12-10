@@ -40,7 +40,7 @@ function ReviewForm({ initial, saving, onSave, onCancel }: { initial: ReviewOut 
   );
 }
 
-export function ProductReviews({ productId, slug }: { productId: number; slug: string }) {
+export function ProductReviews({ productId, slug }: { productId: string; slug: string }) {
   const r = useProductReviews(productId, slug);
   const pathname = usePathname();
   const [editing, setEditing] = useState(false);

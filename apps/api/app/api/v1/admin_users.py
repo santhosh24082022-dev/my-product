@@ -51,7 +51,7 @@ def list_users(
         t = f"%{q.strip()}%"
         stmt = stmt.where(or_(User.full_name.ilike(t), User.phone.ilike(t), User.email.ilike(t)))
     total = db.scalar(select(func.count()).select_from(stmt.subquery())) or 0
-    rows = db.scalars(stmt.order_by(User.id.desc()).offset((page - 1) * page_size).limit(page_size)).all()
+    rows = db.scalars(stmt.order_by(User.created_at.desc(), User.id.desc()).offset((page - 1) * page_size).limit(page_size)).all()
     return AdminUserPage(items=_out(db, rows), total=total, page=page, page_size=page_size, pages=math.ceil(total / page_size))
 
 

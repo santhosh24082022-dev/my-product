@@ -8,7 +8,7 @@
 import type { PlaceOrderInPaymentMethod } from './placeOrderInPaymentMethod';
 
 export interface PlaceOrderIn {
-  address_id: number;
+  address_id: string;
   coupon_code?: string | null;
   payment_method: PlaceOrderInPaymentMethod;
 }

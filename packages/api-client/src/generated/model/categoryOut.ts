@@ -7,11 +7,11 @@
  */
 
 export interface CategoryOut {
-  id: number;
+  id: string;
   image_url: string | null;
   is_active: boolean;
   name: string;
-  parent_id: number | null;
+  parent_id: string | null;
   /** Active products directly in this category */
   product_count: number;
   slug: string;

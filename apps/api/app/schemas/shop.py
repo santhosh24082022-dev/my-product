@@ -1,3 +1,4 @@
+import uuid
 from datetime import datetime
 from typing import List, Literal, Optional
 
@@ -10,7 +11,7 @@ CFG = ConfigDict(from_attributes=True, json_schema_serialization_defaults_requir
 
 # ---- cart ----------------------------------------------------------------------------------------
 class CartItemIn(BaseModel):
-    product_id: int
+    product_id: uuid.UUID
     quantity: int = Field(default=1, ge=1, le=100)
 
 
@@ -20,7 +21,7 @@ class CartQuantityIn(BaseModel):
 
 class CartLineOut(BaseModel):
     model_config = CFG
-    product_id: int
+    product_id: uuid.UUID
     name: str
     slug: str
     sku: str
@@ -46,7 +47,7 @@ class CartOut(BaseModel):
 class WishlistOut(BaseModel):
     model_config = CFG
     items: List[ProductOut]
-    product_ids: List[int]
+    product_ids: List[uuid.UUID]
 
 
 # ---- addresses -----------------------------------------------------------------------------------
@@ -64,7 +65,7 @@ class AddressIn(BaseModel):
 
 class AddressOut(BaseModel):
     model_config = CFG
-    id: int
+    id: uuid.UUID
     full_name: str
     phone: Optional[str] = None
     line1: str
@@ -112,15 +113,15 @@ class CouponOfferOut(BaseModel):
 
 
 class PlaceOrderIn(BaseModel):
-    address_id: int
+    address_id: uuid.UUID
     payment_method: PaymentMethod
     coupon_code: Optional[str] = Field(default=None, max_length=40)
 
 
 class OrderItemOut(BaseModel):
     model_config = CFG
-    id: int
-    product_id: Optional[int] = None
+    id: uuid.UUID
+    product_id: Optional[uuid.UUID] = None
     name: str
     sku: str
     image_url: Optional[str] = None
@@ -130,7 +131,7 @@ class OrderItemOut(BaseModel):
 
 class OrderEventOut(BaseModel):
     model_config = CFG
-    id: int
+    id: uuid.UUID
     status: str
     note: Optional[str] = None
     created_at: datetime
@@ -150,7 +151,7 @@ class AddressSnapshot(BaseModel):
 
 class OrderOut(BaseModel):
     model_config = CFG
-    id: int
+    id: uuid.UUID
     status: str
     subtotal: int
     discount: int
@@ -168,7 +169,7 @@ class OrderOut(BaseModel):
 
 class OrderSummary(BaseModel):
     model_config = CFG
-    id: int
+    id: uuid.UUID
     status: str
     total: int
     currency: str

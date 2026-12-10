@@ -14,5 +14,5 @@ export interface CategoryIn {
      * @maxLength 120
      */
   name: string;
-  parent_id?: number | null;
+  parent_id?: string | null;
 }

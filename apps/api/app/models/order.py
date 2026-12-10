@@ -5,13 +5,13 @@ from typing import List, Optional
 from sqlalchemy import DateTime, ForeignKey, func, Integer, JSON, String, Text, Uuid
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-from app.db.base import Base
+from app.db.base import Base, utcnow
 
 
 class Order(Base):
     __tablename__ = "orders"
 
-    id: Mapped[int] = mapped_column(primary_key=True)
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
     user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id"), index=True)
     # pending | paid | processing | shipped | delivered | cancelled
     status: Mapped[str] = mapped_column(String(20), default="pending", index=True)
@@ -24,11 +24,11 @@ class Order(Base):
     payment_method: Mapped[str] = mapped_column(String(10))  # stripe | cod
     address: Mapped[dict] = mapped_column(JSON)  # snapshot of delivery address
     idempotency_key: Mapped[Optional[str]] = mapped_column(String(100), unique=True)  # blocks duplicate orders
-    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, server_default=func.now())
 
     items: Mapped[List["OrderItem"]] = relationship(back_populates="order", cascade="all, delete-orphan")
     events: Mapped[List["OrderEvent"]] = relationship(
-        back_populates="order", cascade="all, delete-orphan", order_by="OrderEvent.id"
+        back_populates="order", cascade="all, delete-orphan", order_by="OrderEvent.created_at"
     )
 
 
@@ -37,9 +37,9 @@ class OrderItem(Base):
 
     __tablename__ = "order_items"
 
-    id: Mapped[int] = mapped_column(primary_key=True)
-    order_id: Mapped[int] = mapped_column(ForeignKey("orders.id", ondelete="CASCADE"), index=True)
-    product_id: Mapped[Optional[int]] = mapped_column(ForeignKey("products.id", ondelete="SET NULL"))
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
+    order_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("orders.id", ondelete="CASCADE"), index=True)
+    product_id: Mapped[Optional[uuid.UUID]] = mapped_column(ForeignKey("products.id", ondelete="SET NULL"))
     name: Mapped[str] = mapped_column(String(255))
     sku: Mapped[str] = mapped_column(String(64))
     image_url: Mapped[Optional[str]] = mapped_column(String(500))
@@ -54,10 +54,10 @@ class OrderEvent(Base):
 
     __tablename__ = "order_events"
 
-    id: Mapped[int] = mapped_column(primary_key=True)
-    order_id: Mapped[int] = mapped_column(ForeignKey("orders.id", ondelete="CASCADE"), index=True)
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
+    order_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("orders.id", ondelete="CASCADE"), index=True)
     status: Mapped[str] = mapped_column(String(20))
     note: Mapped[Optional[str]] = mapped_column(Text)
-    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, server_default=func.now())
 
     order: Mapped["Order"] = relationship(back_populates="events")

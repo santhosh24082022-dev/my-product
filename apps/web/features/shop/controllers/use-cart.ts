@@ -44,7 +44,7 @@ export function useAddToCart() {
   const add = useCartAddItem();
   return {
     pending: add.isPending,
-    addToCart: (productId: number, quantity = 1) => {
+    addToCart: (productId: string, quantity = 1) => {
       if (!requireLogin()) return;
       add.mutate(
         { data: { product_id: productId, quantity } },
@@ -76,9 +76,9 @@ export function useCartLines() {
     isPending,
     error,
     busy: setQty.isPending || remove.isPending || clear.isPending,
-    setQuantity: (productId: number, quantity: number) =>
+    setQuantity: (productId: string, quantity: number) =>
       setQty.mutate({ productId, data: { quantity } }, { onSuccess: done, onError }),
-    remove: (productId: number) => remove.mutate({ productId }, { onSuccess: done, onError }),
+    remove: (productId: string) => remove.mutate({ productId }, { onSuccess: done, onError }),
     clear: () => clear.mutate(undefined, { onSuccess: done, onError }),
   };
 }
@@ -95,9 +95,9 @@ export function useWishlist() {
   return {
     items: list.data?.items,
     isPending: status === "authenticated" && list.isPending,
-    has: (id: number) => ids.has(id),
+    has: (id: string) => ids.has(id),
     busy: add.isPending || remove.isPending,
-    toggle: (productId: number) => {
+    toggle: (productId: string) => {
       if (!requireLogin()) return;
       const opts = { onSuccess: done, onError: (e: unknown) => toast.error(errorMessage(e)) };
       if (ids.has(productId)) remove.mutate({ productId }, opts);

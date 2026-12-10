@@ -47,10 +47,10 @@ function CouponForm({ initial, editing, saving, onSubmit, onCancel }: { initial:
 
 export function AdminCouponsView() {
   const { list, saving, create, update, remove, busy } = useAdminCoupons();
-  const [editing, setEditing] = useState<number | "new" | null>(null);
+  const [editing, setEditing] = useState<string | "new" | null>(null);
 
   /** Validates the draft and returns an error message, or null after sending it. */
-  const submit = (d: Draft, id?: number): string | null => {
+  const submit = (d: Draft, id?: string): string | null => {
     const value = d.type === "percent" ? Number(d.value) : toMinor(d.value);
     if (!id && !/^[A-Za-z0-9_-]{3,40}$/.test(d.code)) return "Code must be 3-40 letters, numbers, - or _.";
     if (value === null || !Number.isFinite(value) || value <= 0) return "Enter a discount greater than zero.";

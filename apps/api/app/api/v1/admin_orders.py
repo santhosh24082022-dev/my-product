@@ -1,8 +1,9 @@
+import uuid
 import math
 from typing import Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query
-from sqlalchemy import func, or_, select
+from sqlalchemy import cast, func, or_, select, String
 from sqlalchemy.orm import Session, selectinload
 
 from app.api.deps import require_admin
@@ -26,14 +27,14 @@ def summary(db: Session, o: Order, users: dict, pay_status: dict) -> AdminOrderS
 def summaries(db: Session, orders) -> list:
     ids = [o.id for o in orders]
     users = {u.id: u for u in db.scalars(select(User).where(User.id.in_({o.user_id for o in orders})))} if orders else {}
-    pays = {p.order_id: p.status for p in db.scalars(select(Payment).where(Payment.order_id.in_(ids)).order_by(Payment.id))} if ids else {}
+    pays = {p.order_id: p.status for p in db.scalars(select(Payment).where(Payment.order_id.in_(ids)).order_by(Payment.created_at))} if ids else {}
     return [summary(db, o, users, pays) for o in orders]
 
 
 @router.get("", response_model=AdminOrderPage, summary="All orders, newest first")
 def list_orders(
     status: Optional[OrderStatus] = None,
-    q: Optional[str] = Query(default=None, max_length=100, description="Order number, customer name, phone or email"),
+    q: Optional[str] = Query(default=None, max_length=100, description="Order number (start of the order id), customer name, phone or email"),
     page: int = Query(default=1, ge=1),
     page_size: int = Query(default=15, ge=1, le=100),
     db: Session = Depends(get_db),
@@ -44,11 +45,12 @@ def list_orders(
     if q:
         term = q.strip()
         conds = [User.full_name.ilike(f"%{term}%"), User.phone.ilike(f"%{term}%"), User.email.ilike(f"%{term}%")]
-        if term.lstrip("#").isdigit():
-            conds.append(Order.id == int(term.lstrip("#")))
+        ref = term.lstrip("#").replace("-", "").lower()
+        if ref and all(c in "0123456789abcdef" for c in ref):  # order number = the start of the order id
+            conds.append(func.replace(cast(Order.id, String), "-", "").ilike(f"{ref}%"))
         stmt = stmt.join(User, User.id == Order.user_id).where(or_(*conds))
     total = db.scalar(select(func.count()).select_from(stmt.subquery())) or 0
-    rows = db.scalars(stmt.order_by(Order.id.desc()).options(selectinload(Order.items)).offset((page - 1) * page_size).limit(page_size)).all()
+    rows = db.scalars(stmt.order_by(Order.created_at.desc(), Order.id.desc()).options(selectinload(Order.items)).offset((page - 1) * page_size).limit(page_size)).all()
     return AdminOrderPage(items=summaries(db, rows), total=total, page=page, page_size=page_size, pages=math.ceil(total / page_size))
 
 
@@ -58,7 +60,7 @@ def detail(db: Session, order: Order) -> AdminOrderOut:
     return AdminOrderOut(**base.model_dump(), customer=customer, next_statuses=order_service.next_statuses(order))
 
 
-def _get(db: Session, order_id: int) -> Order:
+def _get(db: Session, order_id: uuid.UUID) -> Order:
     o = db.scalar(select(Order).where(Order.id == order_id).options(selectinload(Order.items), selectinload(Order.events)))
     if not o:
         raise HTTPException(404, "Order not found")
@@ -66,12 +68,12 @@ def _get(db: Session, order_id: int) -> Order:
 
 
 @router.get("/{order_id}", response_model=AdminOrderOut, summary="One order with its customer")
-def get_order(order_id: int, db: Session = Depends(get_db)):
+def get_order(order_id: uuid.UUID, db: Session = Depends(get_db)):
     return detail(db, _get(db, order_id))
 
 
 @router.put("/{order_id}/status", response_model=AdminOrderOut, summary="Move an order along its lifecycle")
-def set_status(order_id: int, body: OrderStatusIn, db: Session = Depends(get_db)):
+def set_status(order_id: uuid.UUID, body: OrderStatusIn, db: Session = Depends(get_db)):
     order = _get(db, order_id)
     order_service.admin_set_status(db, order, body.status, body.note)
     return detail(db, order)

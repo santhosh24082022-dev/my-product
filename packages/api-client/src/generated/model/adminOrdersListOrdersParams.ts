@@ -9,7 +9,7 @@ import type { AdminOrdersListOrdersStatus } from './adminOrdersListOrdersStatus'
 
 export type AdminOrdersListOrdersParams = {
   status?: AdminOrdersListOrdersStatus;
-  /** Order number, customer name, phone or email */
+  /** Order number (start of the order id), customer name, phone or email */
   q?: string | null;
   /** @minimum 1 */
   page?: number;

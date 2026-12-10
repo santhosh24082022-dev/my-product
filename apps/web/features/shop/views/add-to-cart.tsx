@@ -6,7 +6,7 @@ import { Button } from "@repo/ui/button";
 import { useAddToCart, useCart } from "../controllers/use-cart";
 
 /** Quantity picker + button for the product page. Caps at what's in stock minus what's already in the cart. */
-export function AddToCart({ productId, stock }: { productId: number; stock: number }) {
+export function AddToCart({ productId, stock }: { productId: string; stock: number }) {
   const [qty, setQty] = useState(1);
   const { addToCart, pending } = useAddToCart();
   const { cart } = useCart();

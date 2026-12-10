@@ -30,7 +30,7 @@ export function useAddresses() {
     error: list.error,
     saving: create.isPending || update.isPending,
     /** Resolves with the saved address so checkout can select it. */
-    save: async (values: AddressIn, id?: number): Promise<AddressOut | null> => {
+    save: async (values: AddressIn, id?: string): Promise<AddressOut | null> => {
       try {
         const saved = id ? await update.mutateAsync({ addressId: id, data: values }) : await create.mutateAsync({ data: values });
         await done();
@@ -41,7 +41,7 @@ export function useAddresses() {
         return null;
       }
     },
-    remove: (id: number) => del.mutate({ addressId: id }, { onSuccess: () => { toast.success("Address removed"); done(); }, onError: fail }),
+    remove: (id: string) => del.mutate({ addressId: id }, { onSuccess: () => { toast.success("Address removed"); done(); }, onError: fail }),
     removing: del.isPending,
   };
 }

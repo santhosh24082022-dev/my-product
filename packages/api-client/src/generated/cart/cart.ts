@@ -278,7 +278,7 @@ export const useCartAddItem = <TError = HTTPValidationError,
  * @summary Remove a line
  */
 export const cartRemoveItem = (
-    productId: number,
+    productId: string,
  options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
 ) => {
 
@@ -324,7 +324,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type CartRemoveItemMutationResult = NonNullable<Awaited<ReturnType<typeof cartRemoveItem>>>
 
     export type CartRemoveItemMutationError = HTTPValidationError
-    export type CartRemoveItemMutationVariables = {productId: number}
+    export type CartRemoveItemMutationVariables = {productId: string}
 
     /** @summary Remove a line */
 export const useCartRemoveItem = <TError = HTTPValidationError,
@@ -341,7 +341,7 @@ export const useCartRemoveItem = <TError = HTTPValidationError,
  * @summary Set a line's quantity
  */
 export const cartSetQuantity = (
-    productId: number,
+    productId: string,
     cartQuantityIn: CartQuantityIn,
  options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
 ) => {
@@ -390,7 +390,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type CartSetQuantityMutationResult = NonNullable<Awaited<ReturnType<typeof cartSetQuantity>>>
     export type CartSetQuantityMutationBody = CartQuantityIn
     export type CartSetQuantityMutationError = HTTPValidationError
-    export type CartSetQuantityMutationVariables = {productId: number;data: CartQuantityIn}
+    export type CartSetQuantityMutationVariables = {productId: string;data: CartQuantityIn}
 
     /** @summary Set a line's quantity */
 export const useCartSetQuantity = <TError = HTTPValidationError,
@@ -499,7 +499,7 @@ export function useCartGetWishlist<TData = Awaited<ReturnType<typeof cartGetWish
  * @summary Remove a saved product
  */
 export const cartRemoveWishlist = (
-    productId: number,
+    productId: string,
  options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
 ) => {
 
@@ -545,7 +545,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type CartRemoveWishlistMutationResult = NonNullable<Awaited<ReturnType<typeof cartRemoveWishlist>>>
 
     export type CartRemoveWishlistMutationError = HTTPValidationError
-    export type CartRemoveWishlistMutationVariables = {productId: number}
+    export type CartRemoveWishlistMutationVariables = {productId: string}
 
     /** @summary Remove a saved product */
 export const useCartRemoveWishlist = <TError = HTTPValidationError,
@@ -562,7 +562,7 @@ export const useCartRemoveWishlist = <TError = HTTPValidationError,
  * @summary Save a product (idempotent)
  */
 export const cartAddWishlist = (
-    productId: number,
+    productId: string,
  options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
 ) => {
 
@@ -608,7 +608,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type CartAddWishlistMutationResult = NonNullable<Awaited<ReturnType<typeof cartAddWishlist>>>
 
     export type CartAddWishlistMutationError = HTTPValidationError
-    export type CartAddWishlistMutationVariables = {productId: number}
+    export type CartAddWishlistMutationVariables = {productId: string}
 
     /** @summary Save a product (idempotent) */
 export const useCartAddWishlist = <TError = HTTPValidationError,

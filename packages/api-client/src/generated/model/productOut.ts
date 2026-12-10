@@ -13,7 +13,7 @@ export interface ProductOut {
   created_at: string;
   description: string | null;
   discount_price: number | null;
-  id: number;
+  id: string;
   images: ImageOut[];
   is_active: boolean;
   is_featured: boolean;

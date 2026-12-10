@@ -27,7 +27,7 @@ const refresh = (qc: ReturnType<typeof useQueryClient>, prefixes: string[]) =>
   qc.invalidateQueries({ predicate: (q) => typeof q.queryKey[0] === "string" && prefixes.some((p) => (q.queryKey[0] as string).startsWith(p)) });
 
 /** Everything the product page needs: public reviews, plus "may I review?" for signed-in customers. */
-export function useProductReviews(productId: number, slug: string) {
+export function useProductReviews(productId: string, slug: string) {
   const qc = useQueryClient();
   const { user, status } = useAuth();
   const [page, setPage] = useState(1);
@@ -56,7 +56,7 @@ export function useAdminReviews() {
   return {
     list, rating, page, setPage, deleting: del.isPending,
     setRating: (r: string) => { setRating(r); setPage(1); },
-    remove: (reviewId: number) => del.mutate({ reviewId }, { onSuccess: () => { toast.success("Review removed"); void refresh(qc, REVIEW_KEYS); }, onError: (e) => toast.error(errorMessage(e)) }),
+    remove: (reviewId: string) => del.mutate({ reviewId }, { onSuccess: () => { toast.success("Review removed"); void refresh(qc, REVIEW_KEYS); }, onError: (e) => toast.error(errorMessage(e)) }),
   };
 }
 
@@ -71,7 +71,7 @@ export function useAdminCoupons() {
   return {
     list, saving: create.isPending || update.isPending, busy: del.isPending,
     create: (data: CouponCreate, after: () => void) => create.mutate({ data }, { onSuccess: ok("Coupon created", after), onError: fail }),
-    update: (couponId: number, data: CouponBase, after?: () => void) => update.mutate({ couponId, data }, { onSuccess: ok("Coupon updated", after), onError: fail }),
-    remove: (couponId: number) => del.mutate({ couponId }, { onSuccess: ok("Coupon deleted"), onError: fail }),
+    update: (couponId: string, data: CouponBase, after?: () => void) => update.mutate({ couponId, data }, { onSuccess: ok("Coupon updated", after), onError: fail }),
+    remove: (couponId: string) => del.mutate({ couponId }, { onSuccess: ok("Coupon deleted"), onError: fail }),
   };
 }

@@ -7,10 +7,10 @@
  */
 
 export interface OrderItemOut {
-  id: number;
+  id: string;
   image_url: string | null;
   name: string;
-  product_id: number | null;
+  product_id: string | null;
   quantity: number;
   sku: string;
   unit_price: number;

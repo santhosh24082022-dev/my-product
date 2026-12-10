@@ -1,3 +1,4 @@
+import uuid
 from datetime import datetime
 from typing import List, Literal, Optional
 
@@ -6,32 +7,32 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator, model_valida
 
 class CategoryIn(BaseModel):
     name: str = Field(min_length=1, max_length=120)
-    parent_id: Optional[int] = None
+    parent_id: Optional[uuid.UUID] = None
     image_url: Optional[str] = Field(default=None, max_length=500)
     is_active: bool = True
 
 
 class CategoryOut(BaseModel):
     model_config = ConfigDict(from_attributes=True, json_schema_serialization_defaults_required=True)
-    id: int
+    id: uuid.UUID
     name: str
     slug: str
     image_url: Optional[str] = None
-    parent_id: Optional[int] = None
+    parent_id: Optional[uuid.UUID] = None
     is_active: bool
     product_count: int = Field(default=0, description="Active products directly in this category")
 
 
 class ImageOut(BaseModel):
     model_config = ConfigDict(from_attributes=True, json_schema_serialization_defaults_required=True)
-    id: int
+    id: uuid.UUID
     url: str
     position: int
 
 
 class CategoryRef(BaseModel):
     model_config = ConfigDict(from_attributes=True, json_schema_serialization_defaults_required=True)
-    id: int
+    id: uuid.UUID
     name: str
     slug: str
 
@@ -43,7 +44,7 @@ class ProductIn(BaseModel):
     price: int = Field(ge=0, description="Minor units (e.g. paise/cents)")
     discount_price: Optional[int] = Field(default=None, ge=0, description="Sale price in minor units; must be below price")
     stock: int = Field(default=0, ge=0)
-    category_id: Optional[int] = None
+    category_id: Optional[uuid.UUID] = None
     is_active: bool = True
     is_featured: bool = False
 
@@ -61,7 +62,7 @@ class ProductIn(BaseModel):
 
 class ProductOut(BaseModel):
     model_config = ConfigDict(from_attributes=True, json_schema_serialization_defaults_required=True)
-    id: int
+    id: uuid.UUID
     name: str
     slug: str
     sku: str

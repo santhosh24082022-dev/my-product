@@ -19,7 +19,7 @@ export function useAdminProducts() {
   const list = useAdminCatalogListProducts({
     q: applied || undefined,
     status: status || undefined,
-    category_id: categoryId ? Number(categoryId) : undefined,
+    category_id: categoryId || undefined,
     page,
   });
   const remove = useAdminCatalogDeleteProduct();

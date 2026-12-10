@@ -1,3 +1,4 @@
+import uuid
 from typing import Optional
 
 from fastapi import HTTPException
@@ -15,10 +16,10 @@ def add_event(order: Order, status: str, note: Optional[str] = None) -> None:
 
 
 def payment_of(order: Order, db: Session) -> Optional[Payment]:
-    return db.scalar(select(Payment).where(Payment.order_id == order.id).order_by(Payment.id.desc()))
+    return db.scalar(select(Payment).where(Payment.order_id == order.id).order_by(Payment.created_at.desc(), Payment.id.desc()))
 
 
-def place_order(db: Session, user: User, address_id: int, method: str, coupon_code: Optional[str], key: Optional[str]):
+def place_order(db: Session, user: User, address_id: uuid.UUID, method: str, coupon_code: Optional[str], key: Optional[str]):
     """Creates the order, reserves stock and empties the cart in one transaction. -> (order, created)"""
     if key:
         existing = db.scalar(select(Order).where(Order.idempotency_key == f"{user.id}:{key}"))

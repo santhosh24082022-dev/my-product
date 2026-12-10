@@ -12,13 +12,14 @@ import { ProductImage } from "../../catalog/views/ui";
 import { useOrderDetail } from "../controllers/use-orders";
 import { AddressLines } from "./address-form";
 import { PageShell, Row, StatusBadge } from "./ui";
+import { shortId } from "../../../lib/ids";
 
-export function OrderDetailView({ orderId }: { orderId: number }) {
+export function OrderDetailView({ orderId }: { orderId: string }) {
   const { allowed } = useAuthGuard();
   const d = useOrderDetail(orderId);
   const { order } = d;
 
-  if (!allowed || d.isPending) return <PageShell title={`Order #${orderId}`} back={{ href: ROUTES.orders, label: "My orders" }}><Skeleton className="h-48" /></PageShell>;
+  if (!allowed || d.isPending) return <PageShell title={`Order #${shortId(orderId)}`} back={{ href: ROUTES.orders, label: "My orders" }}><Skeleton className="h-48" /></PageShell>;
   if (d.error || !order) {
     const missing = d.error instanceof ApiError && d.error.status === 404;
     return (
@@ -31,7 +32,7 @@ export function OrderDetailView({ orderId }: { orderId: number }) {
 
   const unpaidCard = order.payment_method === "stripe" && order.status === "pending";
   return (
-    <PageShell title={`Order #${order.id}`} back={{ href: ROUTES.orders, label: "My orders" }}>
+    <PageShell title={`Order #${shortId(order.id)}`} back={{ href: ROUTES.orders, label: "My orders" }}>
       {d.placed && <div role="status" className="rounded-lg bg-emerald-500/10 p-3 text-sm text-emerald-700 dark:text-emerald-400">Thank you! Your order has been placed.</div>}
       {d.confirmingPayment && <div role="status" className="rounded-lg bg-muted p-3 text-sm">Confirming your payment…</div>}
       {unpaidCard && !d.confirmingPayment && <div role="status" className="rounded-lg bg-amber-500/10 p-3 text-sm text-amber-700 dark:text-amber-400">Payment hasn&apos;t completed yet. If you already paid, this updates in a moment; otherwise you can cancel and order again.</div>}

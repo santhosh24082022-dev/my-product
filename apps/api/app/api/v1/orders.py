@@ -1,3 +1,4 @@
+import uuid
 import math
 from typing import Optional
 
@@ -29,7 +30,7 @@ def order_out(db: Session, order: Order) -> OrderOut:
     return out
 
 
-def _own(db: Session, user: User, order_id: int) -> Order:
+def _own(db: Session, user: User, order_id: uuid.UUID) -> Order:
     o = db.scalar(
         select(Order).where(Order.id == order_id, Order.user_id == user.id).options(selectinload(Order.items), selectinload(Order.events))
     )
@@ -58,7 +59,7 @@ def available_coupons(user: User = Depends(get_current_user), db: Session = Depe
             or_(Coupon.expires_at.is_(None), Coupon.expires_at > now),
             or_(Coupon.max_uses.is_(None), Coupon.used_count < Coupon.max_uses),
         )
-        .order_by(Coupon.id.desc())
+        .order_by(Coupon.created_at.desc(), Coupon.id.desc())
     ).all()
 
 
@@ -105,7 +106,7 @@ def list_orders(
 ):
     total = db.scalar(select(func.count()).select_from(Order).where(Order.user_id == user.id)) or 0
     rows = db.scalars(
-        select(Order).where(Order.user_id == user.id).order_by(Order.id.desc())
+        select(Order).where(Order.user_id == user.id).order_by(Order.created_at.desc(), Order.id.desc())
         .options(selectinload(Order.items)).offset((page - 1) * page_size).limit(page_size)
     ).all()
     items = [
@@ -120,19 +121,19 @@ def list_orders(
 
 
 @router.get("/orders/{order_id}", response_model=OrderOut, summary="One of my orders")
-def get_order(order_id: int, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+def get_order(order_id: uuid.UUID, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
     return order_out(db, _own(db, user, order_id))
 
 
 @router.post("/orders/{order_id}/cancel", response_model=OrderOut, summary="Cancel an order that hasn't been processed yet")
-def cancel(order_id: int, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+def cancel(order_id: uuid.UUID, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
     order = _own(db, user, order_id)
     order_service.cancel_order(db, order, "Cancelled by customer")
     return order_out(db, order)
 
 
 @router.post("/orders/{order_id}/sync-payment", response_model=OrderOut, summary="Re-check a card payment with Stripe")
-def sync_payment(order_id: int, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+def sync_payment(order_id: uuid.UUID, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
     """Safety net for when the webhook is slow or unreachable (e.g. local development)."""
     order = _own(db, user, order_id)
     pay = order_service.payment_of(order, db)

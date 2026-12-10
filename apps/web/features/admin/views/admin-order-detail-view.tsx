@@ -13,10 +13,11 @@ import { ProductImage } from "../../catalog/views/ui";
 import { AddressLines } from "../../shop/views/address-form";
 import { Row, StatusBadge } from "../../shop/views/ui";
 import { useAdminOrderDetail } from "../controllers/use-admin-orders";
+import { shortId } from "../../../lib/ids";
 
 const LABEL: Record<string, string> = { processing: "Start processing", shipped: "Mark shipped", delivered: "Mark delivered", cancelled: "Cancel order" };
 
-export function AdminOrderDetailView({ orderId }: { orderId: number }) {
+export function AdminOrderDetailView({ orderId }: { orderId: string }) {
   const { order, isPending, error, updating, setStatus } = useAdminOrderDetail(orderId);
   const [note, setNote] = useState("");
 
@@ -33,7 +34,7 @@ export function AdminOrderDetailView({ orderId }: { orderId: number }) {
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center gap-3">
-        <h1 className="text-2xl font-semibold tracking-tight">Order #{order.id}</h1>
+        <h1 className="text-2xl font-semibold tracking-tight">Order #{shortId(order.id)}</h1>
         <StatusBadge status={order.status} />
         <span className="text-sm text-muted-foreground">{new Date(order.created_at).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })}</span>
       </div>

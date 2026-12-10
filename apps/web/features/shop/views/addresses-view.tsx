@@ -13,7 +13,7 @@ import { BACK_TO_ACCOUNT, PageShell } from "./ui";
 export function AddressesView() {
   const { allowed } = useAuthGuard();
   const { addresses, isPending, saving, save, remove, removing } = useAddresses();
-  const [editing, setEditing] = useState<number | "new" | null>(null);
+  const [editing, setEditing] = useState<string | "new" | null>(null);
 
   if (!allowed || isPending) return <PageShell title="My addresses" back={BACK_TO_ACCOUNT}><Skeleton className="h-32" /></PageShell>;
   return (

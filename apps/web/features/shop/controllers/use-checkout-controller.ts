@@ -29,12 +29,12 @@ export function useCheckoutController() {
   const [idempotencyKey, setIdempotencyKey] = useState(newKey);
   const place = useOrdersPlaceOrder({ request: { headers: { "Idempotency-Key": idempotencyKey } } });
 
-  const [addressId, setAddressId] = useState<number | null>(null);
+  const [addressId, setAddressId] = useState<string | null>(null);
   const [method, setMethod] = useState<PlaceOrderInPaymentMethod>("cod");
   const cp = useCoupon();
   const { coupon, setCoupon, quote, setQuote, error: couponError, setError: setCouponError, quoteMutation } = cp;
   const redirecting = useRef(false);
-  const [placedOrderId, setPlacedOrderId] = useState<number | null>(null); // set once the order exists, while we navigate to it
+  const [placedOrderId, setPlacedOrderId] = useState<string | null>(null); // set once the order exists, while we navigate to it
 
   // Default to the saved default address once addresses load.
   useEffect(() => {

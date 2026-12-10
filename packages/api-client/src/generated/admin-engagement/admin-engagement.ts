@@ -216,7 +216,7 @@ export const useAdminEngagementCreateCoupon = <TError = HTTPValidationError,
  * @summary Delete a coupon that was never used
  */
 export const adminEngagementDeleteCoupon = (
-    couponId: number,
+    couponId: string,
  options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
 ) => {
 
@@ -262,7 +262,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type AdminEngagementDeleteCouponMutationResult = NonNullable<Awaited<ReturnType<typeof adminEngagementDeleteCoupon>>>
 
     export type AdminEngagementDeleteCouponMutationError = HTTPValidationError
-    export type AdminEngagementDeleteCouponMutationVariables = {couponId: number}
+    export type AdminEngagementDeleteCouponMutationVariables = {couponId: string}
 
     /** @summary Delete a coupon that was never used */
 export const useAdminEngagementDeleteCoupon = <TError = HTTPValidationError,
@@ -279,7 +279,7 @@ export const useAdminEngagementDeleteCoupon = <TError = HTTPValidationError,
  * @summary Edit a coupon (the code can't change)
  */
 export const adminEngagementUpdateCoupon = (
-    couponId: number,
+    couponId: string,
     couponBase: CouponBase,
  options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
 ) => {
@@ -328,7 +328,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type AdminEngagementUpdateCouponMutationResult = NonNullable<Awaited<ReturnType<typeof adminEngagementUpdateCoupon>>>
     export type AdminEngagementUpdateCouponMutationBody = CouponBase
     export type AdminEngagementUpdateCouponMutationError = HTTPValidationError
-    export type AdminEngagementUpdateCouponMutationVariables = {couponId: number;data: CouponBase}
+    export type AdminEngagementUpdateCouponMutationVariables = {couponId: string;data: CouponBase}
 
     /** @summary Edit a coupon (the code can't change) */
 export const useAdminEngagementUpdateCoupon = <TError = HTTPValidationError,
@@ -438,7 +438,7 @@ export function useAdminEngagementListReviews<TData = Awaited<ReturnType<typeof 
  * @summary Remove a review
  */
 export const adminEngagementDeleteReview = (
-    reviewId: number,
+    reviewId: string,
  options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
 ) => {
 
@@ -484,7 +484,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type AdminEngagementDeleteReviewMutationResult = NonNullable<Awaited<ReturnType<typeof adminEngagementDeleteReview>>>
 
     export type AdminEngagementDeleteReviewMutationError = HTTPValidationError
-    export type AdminEngagementDeleteReviewMutationVariables = {reviewId: number}
+    export type AdminEngagementDeleteReviewMutationVariables = {reviewId: string}
 
     /** @summary Remove a review */
 export const useAdminEngagementDeleteReview = <TError = HTTPValidationError,

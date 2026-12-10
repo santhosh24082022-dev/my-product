@@ -20,7 +20,7 @@ class ReviewIn(BaseModel):
 
 class ReviewOut(BaseModel):
     model_config = CFG
-    id: int
+    id: uuid.UUID
     rating: int
     title: Optional[str] = None
     comment: Optional[str] = None
@@ -45,7 +45,7 @@ class MyReviewOut(BaseModel):
 
 
 class AdminReviewOut(ReviewOut):
-    product_id: int
+    product_id: uuid.UUID
     product_name: str
     user_id: uuid.UUID
 
@@ -79,6 +79,6 @@ class CouponCreate(CouponBase):
 
 class CouponOut(CouponBase):
     model_config = CFG
-    id: int
+    id: uuid.UUID
     code: str
     used_count: int

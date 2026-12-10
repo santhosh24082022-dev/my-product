@@ -7,7 +7,7 @@
  */
 
 export interface CategoryRef {
-  id: number;
+  id: string;
   name: string;
   slug: string;
 }

@@ -12,8 +12,8 @@ import { Skeleton } from "@repo/ui/skeleton";
 import { useProductForm } from "../controllers/use-product-form";
 import { Checkbox, ProductImage } from "./ui";
 
-export function ProductFormView({ productId }: { productId?: number }) {
-  const { form, submit, product, categories, addImages, deleteImage, saving, uploading, isEdit } = useProductForm(productId);
+export function ProductFormView({ productId }: { productId?: string }) {
+  const { form, submit, product, categories, addImages, deleteImage, saving, uploading, isEdit, pending, previews, pickImages, dropPending, imageError } = useProductForm(productId);
   const { register, formState: { errors } } = form;
 
   if (isEdit && product.isPending) return <Skeleton className="h-96 max-w-3xl" />;
@@ -58,6 +58,30 @@ export function ProductFormView({ productId }: { productId?: number }) {
           <Field label="Description" htmlFor="p-desc">
             <textarea id="p-desc" rows={5} className="w-full rounded-lg border border-border bg-card px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" {...register("description")} />
           </Field>
+          {!isEdit && (
+            <fieldset className="space-y-2" aria-describedby="p-img-help">
+              <legend className="text-sm font-medium">Product images <span className="text-destructive" aria-hidden>*</span></legend>
+              <p id="p-img-help" className="text-sm text-muted-foreground">Required. JPEG, PNG or WebP, up to 5 MB each, max 8. The first image is the cover.</p>
+              <div className="flex flex-wrap gap-3">
+                {previews.map((src, i) => (
+                  <div key={src} className="relative">
+                    <ProductImage src={src} alt={pending[i]?.name ?? `Image ${i + 1}`} className="size-24 rounded-lg" />
+                    {i === 0 && <span className="absolute bottom-1 left-1 rounded bg-background/90 px-1.5 text-[10px] font-medium">Cover</span>}
+                    <button type="button" onClick={() => dropPending(i)} disabled={saving} aria-label={`Remove image ${i + 1}`}
+                      className="absolute -right-2 -top-2 grid size-6 place-items-center rounded-full bg-destructive text-white shadow">
+                      <X className="size-3.5" />
+                    </button>
+                  </div>
+                ))}
+                <label className={`grid size-24 cursor-pointer place-items-center rounded-lg border border-dashed text-muted-foreground hover:bg-muted ${imageError ? "border-destructive" : "border-border"}`}>
+                  <span className="flex flex-col items-center gap-1 text-xs"><ImagePlus className="size-5" />Add</span>
+                  <input type="file" accept="image/jpeg,image/png,image/webp" multiple className="sr-only" disabled={saving}
+                    onChange={(e) => { pickImages(e.target.files); e.target.value = ""; }} />
+                </label>
+              </div>
+              {imageError && <p role="alert" className="text-sm text-destructive">{imageError}</p>}
+            </fieldset>
+          )}
           <div className="flex flex-wrap gap-6">
             <Checkbox label="Visible in the store" {...register("is_active")} />
             <Checkbox label="Featured on the home page" {...register("is_featured")} />

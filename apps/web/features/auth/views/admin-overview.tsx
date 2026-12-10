@@ -8,6 +8,7 @@ import { Skeleton } from "@repo/ui/skeleton";
 import { formatPrice } from "../../../lib/money";
 import { StatusBadge } from "../../shop/views/ui";
 import { useAuth } from "../providers/auth-provider";
+import { shortId } from "../../../lib/ids";
 
 function Stat({ label, value, hint }: { label: string; value: string | number; hint?: string }) {
   return (
@@ -62,7 +63,7 @@ export function AdminOverview() {
                 <ul className="divide-y divide-border">{data.recent_orders.map((o) => (
                   <li key={o.id}>
                     <Link href={`${ROUTES.adminOrders}/${o.id}`} className="flex items-center justify-between gap-3 py-2 text-sm hover:bg-muted/50">
-                      <span><span className="font-medium">#{o.id}</span> <span className="text-muted-foreground">{o.customer.full_name ?? o.customer.phone}</span></span>
+                      <span><span className="font-medium">#{shortId(o.id)}</span> <span className="text-muted-foreground">{o.customer.full_name ?? o.customer.phone}</span></span>
                       <span className="flex items-center gap-3"><span className="tabular-nums">{formatPrice(o.total)}</span><StatusBadge status={o.status} /></span>
                     </Link>
                   </li>

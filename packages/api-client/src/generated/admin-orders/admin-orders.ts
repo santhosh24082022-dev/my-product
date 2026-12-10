@@ -151,7 +151,7 @@ export function useAdminOrdersListOrders<TData = Awaited<ReturnType<typeof admin
  * @summary One order with its customer
  */
 export const adminOrdersGetOrder = (
-    orderId: number,
+    orderId: string,
  options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
 ) => {
 
@@ -165,14 +165,14 @@ export const adminOrdersGetOrder = (
 
 
 
-export const getAdminOrdersGetOrderQueryKey = (orderId: number,) => {
+export const getAdminOrdersGetOrderQueryKey = (orderId: string,) => {
     return [
     `/api/v1/admin/orders/${orderId}`
     ] as const;
     }
 
 
-export const getAdminOrdersGetOrderQueryOptions = <TData = Awaited<ReturnType<typeof adminOrdersGetOrder>>, TError = HTTPValidationError>(orderId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof adminOrdersGetOrder>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+export const getAdminOrdersGetOrderQueryOptions = <TData = Awaited<ReturnType<typeof adminOrdersGetOrder>>, TError = HTTPValidationError>(orderId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof adminOrdersGetOrder>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
@@ -196,7 +196,7 @@ export type AdminOrdersGetOrderQueryError = HTTPValidationError
 
 /** @summary One order with its customer */
 export function useAdminOrdersGetOrder<TData = Awaited<ReturnType<typeof adminOrdersGetOrder>>, TError = HTTPValidationError>(
- orderId: number, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof adminOrdersGetOrder>>, TError, TData>> & Pick<
+ orderId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof adminOrdersGetOrder>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof adminOrdersGetOrder>>,
           TError,
@@ -207,7 +207,7 @@ export function useAdminOrdersGetOrder<TData = Awaited<ReturnType<typeof adminOr
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary One order with its customer */
 export function useAdminOrdersGetOrder<TData = Awaited<ReturnType<typeof adminOrdersGetOrder>>, TError = HTTPValidationError>(
- orderId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof adminOrdersGetOrder>>, TError, TData>> & Pick<
+ orderId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof adminOrdersGetOrder>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof adminOrdersGetOrder>>,
           TError,
@@ -218,12 +218,12 @@ export function useAdminOrdersGetOrder<TData = Awaited<ReturnType<typeof adminOr
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary One order with its customer */
 export function useAdminOrdersGetOrder<TData = Awaited<ReturnType<typeof adminOrdersGetOrder>>, TError = HTTPValidationError>(
- orderId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof adminOrdersGetOrder>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ orderId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof adminOrdersGetOrder>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary One order with its customer */
 export function useAdminOrdersGetOrder<TData = Awaited<ReturnType<typeof adminOrdersGetOrder>>, TError = HTTPValidationError>(
- orderId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof adminOrdersGetOrder>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ orderId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof adminOrdersGetOrder>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
@@ -243,7 +243,7 @@ export function useAdminOrdersGetOrder<TData = Awaited<ReturnType<typeof adminOr
  * @summary Move an order along its lifecycle
  */
 export const adminOrdersSetStatus = (
-    orderId: number,
+    orderId: string,
     orderStatusIn: OrderStatusIn,
  options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
 ) => {
@@ -292,7 +292,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type AdminOrdersSetStatusMutationResult = NonNullable<Awaited<ReturnType<typeof adminOrdersSetStatus>>>
     export type AdminOrdersSetStatusMutationBody = OrderStatusIn
     export type AdminOrdersSetStatusMutationError = HTTPValidationError
-    export type AdminOrdersSetStatusMutationVariables = {orderId: number;data: OrderStatusIn}
+    export type AdminOrdersSetStatusMutationVariables = {orderId: string;data: OrderStatusIn}
 
     /** @summary Move an order along its lifecycle */
 export const useAdminOrdersSetStatus = <TError = HTTPValidationError,

@@ -36,7 +36,7 @@ export function useAdminCategories() {
   }
 
   const submit = form.handleSubmit((v) => {
-    const data = { name: v.name.trim(), parent_id: v.parent_id ? Number(v.parent_id) : null, is_active: v.is_active };
+    const data = { name: v.name.trim(), parent_id: v.parent_id || null, is_active: v.is_active };
     const done = (msg: string) => ({
       onSuccess: () => {
         toast.success(msg);
@@ -67,6 +67,6 @@ export function useAdminCategories() {
   return {
     list, categories, parents, form, editing, startEdit, submit, del,
     saving: create.isPending || update.isPending,
-    nameOf: (id: number | null) => categories.find((c) => c.id === id)?.name ?? null,
+    nameOf: (id: string | null) => categories.find((c) => c.id === id)?.name ?? null,
   };
 }

@@ -10,6 +10,7 @@ import { formatPrice } from "../../../lib/money";
 import { Pager } from "../../catalog/views/ui";
 import { StatusBadge } from "../../shop/views/ui";
 import { useAdminOrderList } from "../controllers/use-admin-orders";
+import { shortId } from "../../../lib/ids";
 
 export const ORDER_STATUSES = ["pending", "paid", "processing", "shipped", "delivered", "cancelled"] as const;
 
@@ -46,7 +47,7 @@ export function AdminOrdersView() {
             <tbody>
               {data?.items.map((o) => (
                 <tr key={o.id} className="border-b border-border last:border-0 hover:bg-muted/50">
-                  <td className="px-4 py-3"><Link href={`${ROUTES.adminOrders}/${o.id}`} className="font-medium text-primary hover:underline">#{o.id}</Link><div className="text-xs text-muted-foreground">{o.item_count} {o.item_count === 1 ? "item" : "items"}</div></td>
+                  <td className="px-4 py-3"><Link href={`${ROUTES.adminOrders}/${o.id}`} className="font-medium text-primary hover:underline">#{shortId(o.id)}</Link><div className="text-xs text-muted-foreground">{o.item_count} {o.item_count === 1 ? "item" : "items"}</div></td>
                   <td className="px-4 py-3"><div>{o.customer.full_name ?? "—"}</div><div className="text-xs text-muted-foreground">{o.customer.phone ?? o.customer.email}</div></td>
                   <td className="whitespace-nowrap px-4 py-3 text-muted-foreground">{new Date(o.created_at).toLocaleDateString(undefined, { dateStyle: "medium" })}</td>
                   <td className="px-4 py-3 text-muted-foreground">{o.payment_method === "cod" ? "COD" : "Card"} · {o.payment_status}</td>

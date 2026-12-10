@@ -21,7 +21,7 @@ class CustomerRef(BaseModel):
 
 class AdminOrderSummary(BaseModel):
     model_config = CFG
-    id: int
+    id: uuid.UUID
     status: str
     total: int
     currency: str
@@ -92,7 +92,7 @@ class DayRevenue(BaseModel):
 
 class LowStockProduct(BaseModel):
     model_config = CFG
-    id: int
+    id: uuid.UUID
     name: str
     sku: str
     stock: int

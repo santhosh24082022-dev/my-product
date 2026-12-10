@@ -1,3 +1,4 @@
+from tests.conftest import MISSING  # noqa: E402
 from datetime import datetime, timedelta, timezone
 
 import pytest
@@ -26,7 +27,7 @@ def test_only_delivered_buyers_can_review(client, db, admin, me, shirt, shoe):
     assert client.get(f"/api/v1/products/{shirt.id}/review", headers=me).json()["can_review"] is True
     assert review(client, me, shoe.id).status_code == 403  # delivered a different product
     assert review(client, me, shirt.id, 5, title="  Great ", comment="Fits well").status_code == 200
-    assert client.put("/api/v1/products/999/review", json={"rating": 5}, headers=me).status_code == 404
+    assert client.put(f"/api/v1/products/{MISSING}/review", json={"rating": 5}, headers=me).status_code == 404
     assert review(client, me, shirt.id, 6).status_code == 422
     assert review(client, me, shirt.id, 0).status_code == 422
     assert client.put(f"/api/v1/products/{shirt.id}/review", json={"rating": 5}).status_code == 401
@@ -103,7 +104,7 @@ def test_coupon_crud_and_validation(client, admin, me):
     assert [c["code"] for c in client.get("/api/v1/admin/coupons", headers=h).json()] == ["FIXED", "SUMMER10"]
     assert client.delete(f"/api/v1/admin/coupons/{cid}", headers=h).status_code == 204
     assert client.delete(f"/api/v1/admin/coupons/{cid}", headers=h).status_code == 404
-    assert client.put("/api/v1/admin/coupons/999", json={"discount_type": "fixed", "value": 1}, headers=h).status_code == 404
+    assert client.put(f"/api/v1/admin/coupons/{MISSING}", json={"discount_type": "fixed", "value": 1}, headers=h).status_code == 404
 
 
 def test_admin_made_coupon_works_at_checkout_and_locks_deletion(client, db, admin, me, shirt):

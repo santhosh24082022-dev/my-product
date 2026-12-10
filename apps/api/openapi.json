@@ -100,8 +100,9 @@
             "type": "string"
           },
           "id": {
+            "format": "uuid",
             "title": "Id",
-            "type": "integer"
+            "type": "string"
           },
           "is_default": {
             "title": "Is Default",
@@ -273,8 +274,9 @@
             "type": "array"
           },
           "id": {
+            "format": "uuid",
             "title": "Id",
-            "type": "integer"
+            "type": "string"
           },
           "items": {
             "items": {
@@ -391,8 +393,9 @@
             "$ref": "#/components/schemas/CustomerRef"
           },
           "id": {
+            "format": "uuid",
             "title": "Id",
-            "type": "integer"
+            "type": "string"
           },
           "item_count": {
             "title": "Item Count",
@@ -490,12 +493,14 @@
             "type": "string"
           },
           "id": {
+            "format": "uuid",
             "title": "Id",
-            "type": "integer"
+            "type": "string"
           },
           "product_id": {
+            "format": "uuid",
             "title": "Product Id",
-            "type": "integer"
+            "type": "string"
           },
           "product_name": {
             "title": "Product Name",
@@ -699,8 +704,9 @@
       "CartItemIn": {
         "properties": {
           "product_id": {
+            "format": "uuid",
             "title": "Product Id",
-            "type": "integer"
+            "type": "string"
           },
           "quantity": {
             "default": 1,
@@ -758,8 +764,9 @@
             "type": "integer"
           },
           "product_id": {
+            "format": "uuid",
             "title": "Product Id",
-            "type": "integer"
+            "type": "string"
           },
           "quantity": {
             "title": "Quantity",
@@ -874,7 +881,8 @@
           "parent_id": {
             "anyOf": [
               {
-                "type": "integer"
+                "format": "uuid",
+                "type": "string"
               },
               {
                 "type": "null"
@@ -892,8 +900,9 @@
       "CategoryOut": {
         "properties": {
           "id": {
+            "format": "uuid",
             "title": "Id",
-            "type": "integer"
+            "type": "string"
           },
           "image_url": {
             "anyOf": [
@@ -917,7 +926,8 @@
           "parent_id": {
             "anyOf": [
               {
-                "type": "integer"
+                "format": "uuid",
+                "type": "string"
               },
               {
                 "type": "null"
@@ -951,8 +961,9 @@
       "CategoryRef": {
         "properties": {
           "id": {
+            "format": "uuid",
             "title": "Id",
-            "type": "integer"
+            "type": "string"
           },
           "name": {
             "title": "Name",
@@ -1241,8 +1252,9 @@
             "title": "Expires At"
           },
           "id": {
+            "format": "uuid",
             "title": "Id",
-            "type": "integer"
+            "type": "string"
           },
           "is_active": {
             "default": true,
@@ -1396,8 +1408,9 @@
       "ImageOut": {
         "properties": {
           "id": {
+            "format": "uuid",
             "title": "Id",
-            "type": "integer"
+            "type": "string"
           },
           "position": {
             "title": "Position",
@@ -1440,8 +1453,9 @@
       "LowStockProduct": {
         "properties": {
           "id": {
+            "format": "uuid",
             "title": "Id",
-            "type": "integer"
+            "type": "string"
           },
           "name": {
             "title": "Name",
@@ -1511,8 +1525,9 @@
             "type": "string"
           },
           "id": {
+            "format": "uuid",
             "title": "Id",
-            "type": "integer"
+            "type": "string"
           },
           "note": {
             "anyOf": [
@@ -1542,8 +1557,9 @@
       "OrderItemOut": {
         "properties": {
           "id": {
+            "format": "uuid",
             "title": "Id",
-            "type": "integer"
+            "type": "string"
           },
           "image_url": {
             "anyOf": [
@@ -1563,7 +1579,8 @@
           "product_id": {
             "anyOf": [
               {
-                "type": "integer"
+                "format": "uuid",
+                "type": "string"
               },
               {
                 "type": "null"
@@ -1633,8 +1650,9 @@
             "type": "array"
           },
           "id": {
+            "format": "uuid",
             "title": "Id",
-            "type": "integer"
+            "type": "string"
           },
           "items": {
             "items": {
@@ -1770,8 +1788,9 @@
             "type": "string"
           },
           "id": {
+            "format": "uuid",
             "title": "Id",
-            "type": "integer"
+            "type": "string"
           },
           "item_count": {
             "title": "Item Count",
@@ -1904,8 +1923,9 @@
       "PlaceOrderIn": {
         "properties": {
           "address_id": {
+            "format": "uuid",
             "title": "Address Id",
-            "type": "integer"
+            "type": "string"
           },
           "coupon_code": {
             "anyOf": [
@@ -1965,7 +1985,8 @@
           "category_id": {
             "anyOf": [
               {
-                "type": "integer"
+                "format": "uuid",
+                "type": "string"
               },
               {
                 "type": "null"
@@ -2086,8 +2107,9 @@
             "title": "Discount Price"
           },
           "id": {
+            "format": "uuid",
             "title": "Id",
-            "type": "integer"
+            "type": "string"
           },
           "images": {
             "default": [],
@@ -2359,8 +2381,9 @@
             "type": "string"
           },
           "id": {
+            "format": "uuid",
             "title": "Id",
-            "type": "integer"
+            "type": "string"
           },
           "rating": {
             "title": "Rating",
@@ -2579,7 +2602,8 @@
           },
           "product_ids": {
             "items": {
-              "type": "integer"
+              "format": "uuid",
+              "type": "string"
             },
             "title": "Product Ids",
             "type": "array"
@@ -2691,8 +2715,9 @@
             "name": "address_id",
             "required": true,
             "schema": {
+              "format": "uuid",
               "title": "Address Id",
-              "type": "integer"
+              "type": "string"
             }
           }
         ],
@@ -2729,8 +2754,9 @@
             "name": "address_id",
             "required": true,
             "schema": {
+              "format": "uuid",
               "title": "Address Id",
-              "type": "integer"
+              "type": "string"
             }
           }
         ],
@@ -2860,8 +2886,9 @@
             "name": "category_id",
             "required": true,
             "schema": {
+              "format": "uuid",
               "title": "Category Id",
-              "type": "integer"
+              "type": "string"
             }
           }
         ],
@@ -2898,8 +2925,9 @@
             "name": "category_id",
             "required": true,
             "schema": {
+              "format": "uuid",
               "title": "Category Id",
-              "type": "integer"
+              "type": "string"
             }
           }
         ],
@@ -3029,8 +3057,9 @@
             "name": "coupon_id",
             "required": true,
             "schema": {
+              "format": "uuid",
               "title": "Coupon Id",
-              "type": "integer"
+              "type": "string"
             }
           }
         ],
@@ -3067,8 +3096,9 @@
             "name": "coupon_id",
             "required": true,
             "schema": {
+              "format": "uuid",
               "title": "Coupon Id",
-              "type": "integer"
+              "type": "string"
             }
           }
         ],
@@ -3170,7 +3200,7 @@
             }
           },
           {
-            "description": "Order number, customer name, phone or email",
+            "description": "Order number (start of the order id), customer name, phone or email",
             "in": "query",
             "name": "q",
             "required": false,
@@ -3184,7 +3214,7 @@
                   "type": "null"
                 }
               ],
-              "description": "Order number, customer name, phone or email",
+              "description": "Order number (start of the order id), customer name, phone or email",
               "title": "Q"
             }
           },
@@ -3254,8 +3284,9 @@
             "name": "order_id",
             "required": true,
             "schema": {
+              "format": "uuid",
               "title": "Order Id",
-              "type": "integer"
+              "type": "string"
             }
           }
         ],
@@ -3301,8 +3332,9 @@
             "name": "order_id",
             "required": true,
             "schema": {
+              "format": "uuid",
               "title": "Order Id",
-              "type": "integer"
+              "type": "string"
             }
           }
         ],
@@ -3403,7 +3435,8 @@
             "schema": {
               "anyOf": [
                 {
-                  "type": "integer"
+                  "format": "uuid",
+                  "type": "string"
                 },
                 {
                   "type": "null"
@@ -3539,8 +3572,9 @@
             "name": "product_id",
             "required": true,
             "schema": {
+              "format": "uuid",
               "title": "Product Id",
-              "type": "integer"
+              "type": "string"
             }
           }
         ],
@@ -3577,8 +3611,9 @@
             "name": "product_id",
             "required": true,
             "schema": {
+              "format": "uuid",
               "title": "Product Id",
-              "type": "integer"
+              "type": "string"
             }
           }
         ],
@@ -3622,8 +3657,9 @@
             "name": "product_id",
             "required": true,
             "schema": {
+              "format": "uuid",
               "title": "Product Id",
-              "type": "integer"
+              "type": "string"
             }
           }
         ],
@@ -3679,8 +3715,9 @@
             "name": "product_id",
             "required": true,
             "schema": {
+              "format": "uuid",
               "title": "Product Id",
-              "type": "integer"
+              "type": "string"
             }
           }
         ],
@@ -3736,8 +3773,9 @@
             "name": "product_id",
             "required": true,
             "schema": {
+              "format": "uuid",
               "title": "Product Id",
-              "type": "integer"
+              "type": "string"
             }
           },
           {
@@ -3745,8 +3783,9 @@
             "name": "image_id",
             "required": true,
             "schema": {
+              "format": "uuid",
               "title": "Image Id",
-              "type": "integer"
+              "type": "string"
             }
           }
         ],
@@ -3805,7 +3844,8 @@
             "schema": {
               "anyOf": [
                 {
-                  "type": "integer"
+                  "format": "uuid",
+                  "type": "string"
                 },
                 {
                   "type": "null"
@@ -3880,8 +3920,9 @@
             "name": "review_id",
             "required": true,
             "schema": {
+              "format": "uuid",
               "title": "Review Id",
-              "type": "integer"
+              "type": "string"
             }
           }
         ],
@@ -4512,8 +4553,9 @@
             "name": "product_id",
             "required": true,
             "schema": {
+              "format": "uuid",
               "title": "Product Id",
-              "type": "integer"
+              "type": "string"
             }
           }
         ],
@@ -4557,8 +4599,9 @@
             "name": "product_id",
             "required": true,
             "schema": {
+              "format": "uuid",
               "title": "Product Id",
-              "type": "integer"
+              "type": "string"
             }
           }
         ],
@@ -5133,8 +5176,9 @@
             "name": "order_id",
             "required": true,
             "schema": {
+              "format": "uuid",
               "title": "Order Id",
-              "type": "integer"
+              "type": "string"
             }
           }
         ],
@@ -5180,8 +5224,9 @@
             "name": "order_id",
             "required": true,
             "schema": {
+              "format": "uuid",
               "title": "Order Id",
-              "type": "integer"
+              "type": "string"
             }
           }
         ],
@@ -5228,8 +5273,9 @@
             "name": "order_id",
             "required": true,
             "schema": {
+              "format": "uuid",
               "title": "Order Id",
-              "type": "integer"
+              "type": "string"
             }
           }
         ],
@@ -5275,8 +5321,9 @@
             "name": "product_id",
             "required": true,
             "schema": {
+              "format": "uuid",
               "title": "Product Id",
-              "type": "integer"
+              "type": "string"
             }
           }
         ],
@@ -5313,8 +5360,9 @@
             "name": "product_id",
             "required": true,
             "schema": {
+              "format": "uuid",
               "title": "Product Id",
-              "type": "integer"
+              "type": "string"
             }
           }
         ],
@@ -5358,8 +5406,9 @@
             "name": "product_id",
             "required": true,
             "schema": {
+              "format": "uuid",
               "title": "Product Id",
-              "type": "integer"
+              "type": "string"
             }
           }
         ],
@@ -5441,8 +5490,9 @@
             "name": "product_id",
             "required": true,
             "schema": {
+              "format": "uuid",
               "title": "Product Id",
-              "type": "integer"
+              "type": "string"
             }
           }
         ],
@@ -5486,8 +5536,9 @@
             "name": "product_id",
             "required": true,
             "schema": {
+              "format": "uuid",
               "title": "Product Id",
-              "type": "integer"
+              "type": "string"
             }
           }
         ],

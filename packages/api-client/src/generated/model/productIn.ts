@@ -7,7 +7,7 @@
  */
 
 export interface ProductIn {
-  category_id?: number | null;
+  category_id?: string | null;
   description?: string | null;
   /** Sale price in minor units; must be below price */
   discount_price?: number | null;

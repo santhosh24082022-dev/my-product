@@ -1,3 +1,4 @@
+import uuid
 from fastapi import APIRouter, Depends, HTTPException, Response
 from sqlalchemy import select
 from sqlalchemy.orm import Session, selectinload
@@ -12,7 +13,7 @@ from app.services import cart as cart_service
 router = APIRouter(tags=["cart"], dependencies=[Depends(get_current_user)])
 
 
-def _product(db: Session, product_id: int) -> Product:
+def _product(db: Session, product_id: uuid.UUID) -> Product:
     p = db.get(Product, product_id)
     if not p or not p.is_active:
         raise HTTPException(404, "Product not found")
@@ -54,7 +55,7 @@ def add_item(body: CartItemIn, user: User = Depends(get_current_user), db: Sessi
 
 
 @router.put("/cart/items/{product_id}", response_model=CartOut, summary="Set a line's quantity")
-def set_quantity(product_id: int, body: CartQuantityIn, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+def set_quantity(product_id: uuid.UUID, body: CartQuantityIn, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
     cart = cart_service.get_cart(db, user)
     item = next((i for i in (cart.items if cart else []) if i.product_id == product_id), None)
     if not item:
@@ -66,7 +67,7 @@ def set_quantity(product_id: int, body: CartQuantityIn, user: User = Depends(get
 
 
 @router.delete("/cart/items/{product_id}", response_model=CartOut, summary="Remove a line")
-def remove_item(product_id: int, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+def remove_item(product_id: uuid.UUID, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
     cart = cart_service.get_cart(db, user)
     for item in list(cart.items if cart else []):
         if item.product_id == product_id:
@@ -90,7 +91,7 @@ def _wishlist(db: Session, user: User) -> WishlistOut:
         select(Product)
         .join(WishlistItem, WishlistItem.product_id == Product.id)
         .where(WishlistItem.user_id == user.id, Product.is_active.is_(True))
-        .order_by(WishlistItem.id.desc())
+        .order_by(WishlistItem.created_at.desc(), WishlistItem.id.desc())
         .options(selectinload(Product.images), selectinload(Product.category))
     ).all()
     return WishlistOut(items=products, product_ids=[p.id for p in products])
@@ -102,7 +103,7 @@ def get_wishlist(user: User = Depends(get_current_user), db: Session = Depends(g
 
 
 @router.put("/wishlist/{product_id}", response_model=WishlistOut, summary="Save a product (idempotent)")
-def add_wishlist(product_id: int, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+def add_wishlist(product_id: uuid.UUID, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
     _product(db, product_id)
     if not db.scalar(select(WishlistItem).where(WishlistItem.user_id == user.id, WishlistItem.product_id == product_id)):
         db.add(WishlistItem(user_id=user.id, product_id=product_id))
@@ -111,7 +112,7 @@ def add_wishlist(product_id: int, user: User = Depends(get_current_user), db: Se
 
 
 @router.delete("/wishlist/{product_id}", response_model=WishlistOut, summary="Remove a saved product")
-def remove_wishlist(product_id: int, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+def remove_wishlist(product_id: uuid.UUID, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
     for w in db.scalars(select(WishlistItem).where(WishlistItem.user_id == user.id, WishlistItem.product_id == product_id)):
         db.delete(w)
     db.commit()

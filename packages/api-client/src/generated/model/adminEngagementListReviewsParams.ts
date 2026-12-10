@@ -8,7 +8,7 @@
 
 export type AdminEngagementListReviewsParams = {
   rating?: number | null;
-  product_id?: number | null;
+  product_id?: string | null;
   /** @minimum 1 */
   page?: number;
   /**

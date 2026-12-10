@@ -1,3 +1,4 @@
+from tests.conftest import MISSING  # noqa: E402
 import pytest
 
 from app.core.security import create_access_token
@@ -51,7 +52,7 @@ def test_category_crud_slugs_and_nesting(client, admin):
     renamed = client.put(f"/api/v1/admin/categories/{a['id']}", json={"name": "Menswear"}, headers=admin).json()
     assert renamed["slug"] == "menswear"
     assert client.delete(f"/api/v1/admin/categories/{b['id']}", headers=admin).status_code == 204
-    assert client.delete("/api/v1/admin/categories/9999", headers=admin).status_code == 404
+    assert client.delete(f"/api/v1/admin/categories/{MISSING}", headers=admin).status_code == 404
 
 
 def test_cannot_delete_category_in_use(client, admin):
@@ -64,7 +65,7 @@ def test_cannot_delete_category_in_use(client, admin):
 def test_product_validation(client, admin):
     assert product(client, admin, price=-1).status_code == 422
     assert product(client, admin, price=100, discount_price=100).status_code == 422
-    assert product(client, admin, category_id=999).status_code == 422
+    assert product(client, admin, category_id=MISSING).status_code == 422
     assert product(client, admin).status_code == 201
     assert product(client, admin).status_code == 409  # duplicate SKU
 

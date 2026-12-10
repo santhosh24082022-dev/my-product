@@ -85,3 +85,9 @@ Run it again for the same email to reset that admin's password (it also clears a
 
 - `user`: customers, created from `/register`.
 - `admin`: created from `/admin/register` (needs the admin code) or with `scripts.create_admin`.
+
+## IDs
+
+Every table uses random UUIDs as its primary key (and for every foreign key), never sequential numbers. Orders are
+shown to people by the first 8 characters of their id (for example `#A1B2C3D4`); the admin order search accepts that
+short form. Lists that used to rely on id order (newest first) sort by `created_at`.

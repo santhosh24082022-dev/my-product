@@ -219,7 +219,7 @@ export const useAdminCatalogCreateCategory = <TError = HTTPValidationError,
  * @summary Delete a category
  */
 export const adminCatalogDeleteCategory = (
-    categoryId: number,
+    categoryId: string,
  options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
 ) => {
 
@@ -265,7 +265,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type AdminCatalogDeleteCategoryMutationResult = NonNullable<Awaited<ReturnType<typeof adminCatalogDeleteCategory>>>
 
     export type AdminCatalogDeleteCategoryMutationError = HTTPValidationError
-    export type AdminCatalogDeleteCategoryMutationVariables = {categoryId: number}
+    export type AdminCatalogDeleteCategoryMutationVariables = {categoryId: string}
 
     /** @summary Delete a category */
 export const useAdminCatalogDeleteCategory = <TError = HTTPValidationError,
@@ -282,7 +282,7 @@ export const useAdminCatalogDeleteCategory = <TError = HTTPValidationError,
  * @summary Update a category
  */
 export const adminCatalogUpdateCategory = (
-    categoryId: number,
+    categoryId: string,
     categoryIn: CategoryIn,
  options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
 ) => {
@@ -331,7 +331,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type AdminCatalogUpdateCategoryMutationResult = NonNullable<Awaited<ReturnType<typeof adminCatalogUpdateCategory>>>
     export type AdminCatalogUpdateCategoryMutationBody = CategoryIn
     export type AdminCatalogUpdateCategoryMutationError = HTTPValidationError
-    export type AdminCatalogUpdateCategoryMutationVariables = {categoryId: number;data: CategoryIn}
+    export type AdminCatalogUpdateCategoryMutationVariables = {categoryId: string;data: CategoryIn}
 
     /** @summary Update a category */
 export const useAdminCatalogUpdateCategory = <TError = HTTPValidationError,
@@ -506,7 +506,7 @@ export const useAdminCatalogCreateProduct = <TError = HTTPValidationError,
  * @summary Delete a product
  */
 export const adminCatalogDeleteProduct = (
-    productId: number,
+    productId: string,
  options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
 ) => {
 
@@ -552,7 +552,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type AdminCatalogDeleteProductMutationResult = NonNullable<Awaited<ReturnType<typeof adminCatalogDeleteProduct>>>
 
     export type AdminCatalogDeleteProductMutationError = HTTPValidationError
-    export type AdminCatalogDeleteProductMutationVariables = {productId: number}
+    export type AdminCatalogDeleteProductMutationVariables = {productId: string}
 
     /** @summary Delete a product */
 export const useAdminCatalogDeleteProduct = <TError = HTTPValidationError,
@@ -569,7 +569,7 @@ export const useAdminCatalogDeleteProduct = <TError = HTTPValidationError,
  * @summary One product
  */
 export const adminCatalogGetProduct = (
-    productId: number,
+    productId: string,
  options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
 ) => {
 
@@ -583,14 +583,14 @@ export const adminCatalogGetProduct = (
 
 
 
-export const getAdminCatalogGetProductQueryKey = (productId: number,) => {
+export const getAdminCatalogGetProductQueryKey = (productId: string,) => {
     return [
     `/api/v1/admin/products/${productId}`
     ] as const;
     }
 
 
-export const getAdminCatalogGetProductQueryOptions = <TData = Awaited<ReturnType<typeof adminCatalogGetProduct>>, TError = HTTPValidationError>(productId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof adminCatalogGetProduct>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+export const getAdminCatalogGetProductQueryOptions = <TData = Awaited<ReturnType<typeof adminCatalogGetProduct>>, TError = HTTPValidationError>(productId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof adminCatalogGetProduct>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
@@ -614,7 +614,7 @@ export type AdminCatalogGetProductQueryError = HTTPValidationError
 
 /** @summary One product */
 export function useAdminCatalogGetProduct<TData = Awaited<ReturnType<typeof adminCatalogGetProduct>>, TError = HTTPValidationError>(
- productId: number, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof adminCatalogGetProduct>>, TError, TData>> & Pick<
+ productId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof adminCatalogGetProduct>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof adminCatalogGetProduct>>,
           TError,
@@ -625,7 +625,7 @@ export function useAdminCatalogGetProduct<TData = Awaited<ReturnType<typeof admi
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary One product */
 export function useAdminCatalogGetProduct<TData = Awaited<ReturnType<typeof adminCatalogGetProduct>>, TError = HTTPValidationError>(
- productId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof adminCatalogGetProduct>>, TError, TData>> & Pick<
+ productId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof adminCatalogGetProduct>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof adminCatalogGetProduct>>,
           TError,
@@ -636,12 +636,12 @@ export function useAdminCatalogGetProduct<TData = Awaited<ReturnType<typeof admi
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary One product */
 export function useAdminCatalogGetProduct<TData = Awaited<ReturnType<typeof adminCatalogGetProduct>>, TError = HTTPValidationError>(
- productId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof adminCatalogGetProduct>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ productId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof adminCatalogGetProduct>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary One product */
 export function useAdminCatalogGetProduct<TData = Awaited<ReturnType<typeof adminCatalogGetProduct>>, TError = HTTPValidationError>(
- productId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof adminCatalogGetProduct>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ productId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof adminCatalogGetProduct>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
@@ -661,7 +661,7 @@ export function useAdminCatalogGetProduct<TData = Awaited<ReturnType<typeof admi
  * @summary Update a product
  */
 export const adminCatalogUpdateProduct = (
-    productId: number,
+    productId: string,
     productIn: ProductIn,
  options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
 ) => {
@@ -710,7 +710,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type AdminCatalogUpdateProductMutationResult = NonNullable<Awaited<ReturnType<typeof adminCatalogUpdateProduct>>>
     export type AdminCatalogUpdateProductMutationBody = ProductIn
     export type AdminCatalogUpdateProductMutationError = HTTPValidationError
-    export type AdminCatalogUpdateProductMutationVariables = {productId: number;data: ProductIn}
+    export type AdminCatalogUpdateProductMutationVariables = {productId: string;data: ProductIn}
 
     /** @summary Update a product */
 export const useAdminCatalogUpdateProduct = <TError = HTTPValidationError,
@@ -727,7 +727,7 @@ export const useAdminCatalogUpdateProduct = <TError = HTTPValidationError,
  * @summary Upload a product image
  */
 export const adminCatalogUploadImage = (
-    productId: number,
+    productId: string,
     bodyAdminCatalogUploadImage: BodyAdminCatalogUploadImage,
  options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
 ) => {
@@ -778,7 +778,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type AdminCatalogUploadImageMutationResult = NonNullable<Awaited<ReturnType<typeof adminCatalogUploadImage>>>
     export type AdminCatalogUploadImageMutationBody = BodyAdminCatalogUploadImage
     export type AdminCatalogUploadImageMutationError = HTTPValidationError
-    export type AdminCatalogUploadImageMutationVariables = {productId: number;data: BodyAdminCatalogUploadImage}
+    export type AdminCatalogUploadImageMutationVariables = {productId: string;data: BodyAdminCatalogUploadImage}
 
     /** @summary Upload a product image */
 export const useAdminCatalogUploadImage = <TError = HTTPValidationError,
@@ -795,8 +795,8 @@ export const useAdminCatalogUploadImage = <TError = HTTPValidationError,
  * @summary Remove a product image
  */
 export const adminCatalogDeleteImage = (
-    productId: number,
-    imageId: number,
+    productId: string,
+    imageId: string,
  options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
 ) => {
 
@@ -842,7 +842,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type AdminCatalogDeleteImageMutationResult = NonNullable<Awaited<ReturnType<typeof adminCatalogDeleteImage>>>
 
     export type AdminCatalogDeleteImageMutationError = HTTPValidationError
-    export type AdminCatalogDeleteImageMutationVariables = {productId: number;imageId: number}
+    export type AdminCatalogDeleteImageMutationVariables = {productId: string;imageId: string}
 
     /** @summary Remove a product image */
 export const useAdminCatalogDeleteImage = <TError = HTTPValidationError,

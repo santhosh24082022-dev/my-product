@@ -43,7 +43,7 @@ def overview(db: Session = Depends(get_db)):
     low = db.scalars(
         select(Product).where(Product.is_active.is_(True), Product.stock <= LOW_STOCK).order_by(Product.stock, Product.name).limit(8)
     ).all()
-    recent = db.scalars(select(Order).order_by(Order.id.desc()).options(selectinload(Order.items)).limit(6)).all()
+    recent = db.scalars(select(Order).order_by(Order.created_at.desc(), Order.id.desc()).options(selectinload(Order.items)).limit(6)).all()
 
     return OverviewOut(
         revenue=int(revenue),

@@ -7,7 +7,7 @@
  */
 
 export interface LowStockProduct {
-  id: number;
+  id: string;
   name: string;
   sku: string;
   stock: number;

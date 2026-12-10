@@ -15,6 +15,7 @@ import { ProductImage } from "../../catalog/views/ui";
 import { useCheckoutController } from "../controllers/use-checkout-controller";
 import { AddressForm, AddressLines } from "./address-form";
 import { EmptyState, PageShell, Row } from "./ui";
+import { shortId } from "../../../lib/ids";
 
 function Option({ checked, onChange, children, disabled }: { checked: boolean; onChange: () => void; children: React.ReactNode; disabled?: boolean }) {
   return (
@@ -38,7 +39,7 @@ export function CheckoutView() {
           <Spinner />
           <p className="text-sm text-muted-foreground">
             Thank you! Taking you to your order…{" "}
-            <Link href={`${ROUTES.orders}/${c.placedOrderId}?placed=1`} className="font-medium text-primary hover:underline">View order #{c.placedOrderId}</Link>
+            <Link href={`${ROUTES.orders}/${c.placedOrderId}?placed=1`} className="font-medium text-primary hover:underline">View order #{shortId(c.placedOrderId)}</Link>
           </p>
         </div>
       </PageShell>

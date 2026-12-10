@@ -18,7 +18,7 @@ export interface AdminOrderOut {
   customer: CustomerRef;
   discount: number;
   events: OrderEventOut[];
-  id: number;
+  id: string;
   items: OrderItemOut[];
   /** Statuses this order may move to right now */
   next_statuses: string[];

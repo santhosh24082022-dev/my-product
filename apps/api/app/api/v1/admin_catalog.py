@@ -1,3 +1,4 @@
+import uuid
 import re
 import secrets
 from typing import List, Optional
@@ -20,7 +21,7 @@ MAX_IMAGES = 8
 
 
 # ---- categories --------------------------------------------------------------------------------
-def _check_parent(db: Session, parent_id: Optional[int], self_id: Optional[int] = None) -> None:
+def _check_parent(db: Session, parent_id: Optional[uuid.UUID], self_id: Optional[uuid.UUID] = None) -> None:
     if parent_id is None:
         return
     if parent_id == self_id:
@@ -50,7 +51,7 @@ def create_category(data: CategoryIn, db: Session = Depends(get_db)):
 
 
 @router.put("/categories/{category_id}", response_model=CategoryOut, summary="Update a category")
-def update_category(category_id: int, data: CategoryIn, db: Session = Depends(get_db)):
+def update_category(category_id: uuid.UUID, data: CategoryIn, db: Session = Depends(get_db)):
     cat = db.get(Category, category_id)
     if not cat:
         raise HTTPException(404, "Category not found")
@@ -64,7 +65,7 @@ def update_category(category_id: int, data: CategoryIn, db: Session = Depends(ge
 
 
 @router.delete("/categories/{category_id}", status_code=204, summary="Delete a category")
-def delete_category(category_id: int, db: Session = Depends(get_db)):
+def delete_category(category_id: uuid.UUID, db: Session = Depends(get_db)):
     cat = db.get(Category, category_id)
     if not cat:
         raise HTTPException(404, "Category not found")
@@ -79,12 +80,12 @@ def delete_category(category_id: int, db: Session = Depends(get_db)):
 
 
 # ---- products ----------------------------------------------------------------------------------
-def _validate_category(db: Session, category_id: Optional[int]) -> None:
+def _validate_category(db: Session, category_id: Optional[uuid.UUID]) -> None:
     if category_id is not None and not db.get(Category, category_id):
         raise HTTPException(422, "Category not found")
 
 
-def _sku_taken(db: Session, sku: str, exclude_id: Optional[int] = None) -> bool:
+def _sku_taken(db: Session, sku: str, exclude_id: Optional[uuid.UUID] = None) -> bool:
     found = db.scalar(select(Product.id).where(Product.sku == sku))
     return found is not None and found != exclude_id
 
@@ -98,7 +99,7 @@ def _generate_sku(db: Session, name: str) -> str:
             return sku
 
 
-def _load(db: Session, product_id: int) -> Product:
+def _load(db: Session, product_id: uuid.UUID) -> Product:
     p = db.scalar(
         select(Product).where(Product.id == product_id).options(selectinload(Product.images), selectinload(Product.category))
     )
@@ -110,7 +111,7 @@ def _load(db: Session, product_id: int) -> Product:
 @router.get("/products", response_model=ProductPage, summary="All products, including inactive")
 def list_products(
     q: Optional[str] = Query(default=None, max_length=100),
-    category_id: Optional[int] = None,
+    category_id: Optional[uuid.UUID] = None,
     status: Optional[str] = Query(default=None, pattern="^(active|inactive|out_of_stock)$"),
     page: int = Query(default=1, ge=1),
     page_size: int = Query(default=20, ge=1, le=100),
@@ -130,7 +131,7 @@ def list_products(
         stmt = stmt.where(Product.stock == 0)
     total = db.scalar(select(func.count()).select_from(stmt.subquery())) or 0
     rows = db.scalars(
-        stmt.order_by(Product.id.desc())
+        stmt.order_by(Product.created_at.desc(), Product.id.desc())
         .options(selectinload(Product.images), selectinload(Product.category))
         .offset((page - 1) * page_size)
         .limit(page_size)
@@ -139,7 +140,7 @@ def list_products(
 
 
 @router.get("/products/{product_id}", response_model=ProductOut, summary="One product")
-def get_product(product_id: int, db: Session = Depends(get_db)):
+def get_product(product_id: uuid.UUID, db: Session = Depends(get_db)):
     return _load(db, product_id)
 
 
@@ -157,7 +158,7 @@ def create_product(data: ProductIn, db: Session = Depends(get_db)):
 
 
 @router.put("/products/{product_id}", response_model=ProductOut, summary="Update a product")
-def update_product(product_id: int, data: ProductIn, db: Session = Depends(get_db)):
+def update_product(product_id: uuid.UUID, data: ProductIn, db: Session = Depends(get_db)):
     product = _load(db, product_id)
     _validate_category(db, data.category_id)
     if data.sku and _sku_taken(db, data.sku, product.id):
@@ -173,7 +174,7 @@ def update_product(product_id: int, data: ProductIn, db: Session = Depends(get_d
 
 
 @router.delete("/products/{product_id}", status_code=204, summary="Delete a product")
-def delete_product(product_id: int, db: Session = Depends(get_db)):
+def delete_product(product_id: uuid.UUID, db: Session = Depends(get_db)):
     product = _load(db, product_id)
     urls = [i.url for i in product.images]
     try:
@@ -188,7 +189,7 @@ def delete_product(product_id: int, db: Session = Depends(get_db)):
 
 
 @router.post("/products/{product_id}/images", response_model=ImageOut, status_code=201, summary="Upload a product image")
-async def upload_image(product_id: int, file: UploadFile = File(...), db: Session = Depends(get_db)):
+async def upload_image(product_id: uuid.UUID, file: UploadFile = File(...), db: Session = Depends(get_db)):
     product = _load(db, product_id)
     if len(product.images) >= MAX_IMAGES:
         raise HTTPException(409, f"A product can have at most {MAX_IMAGES} images.")
@@ -200,7 +201,7 @@ async def upload_image(product_id: int, file: UploadFile = File(...), db: Sessio
 
 
 @router.delete("/products/{product_id}/images/{image_id}", status_code=204, summary="Remove a product image")
-def delete_image(product_id: int, image_id: int, db: Session = Depends(get_db)):
+def delete_image(product_id: uuid.UUID, image_id: uuid.UUID, db: Session = Depends(get_db)):
     image = db.get(ProductImage, image_id)
     if not image or image.product_id != product_id:
         raise HTTPException(404, "Image not found")

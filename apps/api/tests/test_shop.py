@@ -1,3 +1,4 @@
+from tests.conftest import MISSING  # noqa: E402
 from types import SimpleNamespace
 
 import pytest
@@ -59,12 +60,12 @@ def test_cart_add_merge_set_remove(client, me, shirt, shoe):
     assert cart["items"][0]["quantity"] == 3 and cart["subtotal"] == 150000
     cart = add(client, me, shoe).json()
     assert cart["item_count"] == 4 and cart["subtotal"] == 150000 + 150000  # sale price used
-    line = next(i for i in cart["items"] if i["product_id"] == shoe.id)
+    line = next(i for i in cart["items"] if i["product_id"] == str(shoe.id))
     assert line["unit_price"] == 150000 and line["original_price"] == 200000
     cart = client.put(f"/api/v1/cart/items/{shirt.id}", json={"quantity": 1}, headers=me).json()
     assert cart["subtotal"] == 50000 + 150000
     cart = client.delete(f"/api/v1/cart/items/{shirt.id}", headers=me).json()
-    assert [i["product_id"] for i in cart["items"]] == [shoe.id]
+    assert [i["product_id"] for i in cart["items"]] == [str(shoe.id)]
     assert client.delete("/api/v1/cart", headers=me).json()["items"] == []
 
 
@@ -72,8 +73,8 @@ def test_cart_stock_and_limits(client, me, shoe, db):
     assert add(client, me, shoe, 3).status_code == 409  # only 2 in stock
     assert add(client, me, shoe, 2).status_code == 200
     assert add(client, me, shoe, 1).status_code == 409  # would make 3
-    assert client.put("/api/v1/cart/items/999", json={"quantity": 1}, headers=me).status_code == 404
-    assert client.post("/api/v1/cart/items", json={"product_id": 999}, headers=me).status_code == 404
+    assert client.put(f"/api/v1/cart/items/{MISSING}", json={"quantity": 1}, headers=me).status_code == 404
+    assert client.post("/api/v1/cart/items", json={"product_id": MISSING}, headers=me).status_code == 404
     db.get(Product, shoe.id).is_active = False
     db.commit()
     assert add(client, me, shoe).status_code == 404
@@ -89,12 +90,12 @@ def test_carts_are_per_user(client, db, me, shirt):
 
 # ---- wishlist ------------------------------------------------------------------------------------
 def test_wishlist(client, me, shirt, shoe):
-    assert client.put(f"/api/v1/wishlist/{shirt.id}", headers=me).json()["product_ids"] == [shirt.id]
+    assert client.put(f"/api/v1/wishlist/{shirt.id}", headers=me).json()["product_ids"] == [str(shirt.id)]
     client.put(f"/api/v1/wishlist/{shirt.id}", headers=me)  # idempotent
     w = client.put(f"/api/v1/wishlist/{shoe.id}", headers=me).json()
-    assert w["product_ids"] == [shoe.id, shirt.id] and w["items"][0]["name"] == "Shoe"
-    assert client.put("/api/v1/wishlist/999", headers=me).status_code == 404
-    assert client.delete(f"/api/v1/wishlist/{shoe.id}", headers=me).json()["product_ids"] == [shirt.id]
+    assert w["product_ids"] == [str(shoe.id), str(shirt.id)] and w["items"][0]["name"] == "Shoe"
+    assert client.put(f"/api/v1/wishlist/{MISSING}", headers=me).status_code == 404
+    assert client.delete(f"/api/v1/wishlist/{shoe.id}", headers=me).json()["product_ids"] == [str(shirt.id)]
 
 
 # ---- addresses -----------------------------------------------------------------------------------
@@ -150,7 +151,7 @@ def test_order_validation(client, db, me, shirt, shoe):
     a = address(client, me)
     assert place(client, me, a["id"]).status_code == 422  # empty cart
     add(client, me, shirt)
-    assert place(client, me, 999).status_code == 422  # unknown address
+    assert place(client, me, MISSING).status_code == 422  # unknown address
     other = headers_for(db, "+914")
     foreign = address(client, other)
     assert place(client, me, foreign["id"]).status_code == 422  # someone else's address
@@ -220,7 +221,7 @@ def test_orders_are_private_and_paginated(client, db, me, shirt):
         place(client, me, a["id"])
     page = client.get("/api/v1/orders?page_size=2", headers=me).json()
     assert page["total"] == 3 and page["pages"] == 2 and len(page["items"]) == 2
-    assert page["items"][0]["id"] > page["items"][1]["id"] and page["items"][0]["item_count"] == 1
+    assert page["items"][0]["created_at"] >= page["items"][1]["created_at"] and page["items"][0]["item_count"] == 1
     other = headers_for(db, "+915")
     oid = page["items"][0]["id"]
     assert client.get(f"/api/v1/orders/{oid}", headers=other).status_code == 404
