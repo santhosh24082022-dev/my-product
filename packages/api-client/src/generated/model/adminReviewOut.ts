@@ -16,5 +16,5 @@ export interface AdminReviewOut {
   product_name: string;
   rating: number;
   title: string | null;
-  user_id: number;
+  user_id: string;
 }

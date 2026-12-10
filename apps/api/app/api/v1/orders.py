@@ -2,15 +2,18 @@ import math
 from typing import Optional
 
 from fastapi import APIRouter, Depends, Header, HTTPException, Query, Request
-from sqlalchemy import func, select
+from datetime import datetime, timezone
+from typing import List
+
+from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session, selectinload
 
 from app.api.deps import get_current_user
 from app.core.config import settings
 from app.db.session import get_db
-from app.models import Order, OrderItem, Payment, User
+from app.models import Coupon, Order, OrderItem, Payment, User
 from app.schemas.shop import (
-    CheckoutConfigOut, OrderOut, OrderPage, OrderSummary, PlaceOrderIn, PlacedOrderOut, QuoteIn, QuoteOut,
+    CheckoutConfigOut, CouponOfferOut, OrderOut, OrderPage, OrderSummary, PlaceOrderIn, PlacedOrderOut, QuoteIn, QuoteOut,
 )
 from app.services import cart as cart_service
 from app.services import orders as order_service
@@ -43,6 +46,20 @@ def checkout_config():
         shipping_flat=settings.shipping_flat,
         free_shipping_above=settings.free_shipping_above,
     )
+
+
+@router.get("/checkout/coupons", response_model=List[CouponOfferOut], summary="Coupons the customer can use right now")
+def available_coupons(user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    now = datetime.now(timezone.utc)
+    return db.scalars(
+        select(Coupon)
+        .where(
+            Coupon.is_active.is_(True),
+            or_(Coupon.expires_at.is_(None), Coupon.expires_at > now),
+            or_(Coupon.max_uses.is_(None), Coupon.used_count < Coupon.max_uses),
+        )
+        .order_by(Coupon.id.desc())
+    ).all()
 
 
 @router.post("/checkout/quote", response_model=QuoteOut, summary="Price the cart with an optional coupon")

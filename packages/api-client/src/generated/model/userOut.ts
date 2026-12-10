@@ -10,7 +10,7 @@ import type { UserOutRoleName } from './userOutRoleName';
 export interface UserOut {
   email?: string | null;
   full_name?: string | null;
-  id: number;
+  id: string;
   is_active: boolean;
   phone?: string | null;
   role_name: UserOutRoleName;

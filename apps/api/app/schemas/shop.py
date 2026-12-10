@@ -101,6 +101,16 @@ class QuoteOut(BaseModel):
     coupon_code: Optional[str] = None
 
 
+class CouponOfferOut(BaseModel):
+    """A coupon a customer can use right now (the code is the only thing they need to type)."""
+    model_config = CFG
+    code: str
+    discount_type: str = Field(description="percent | fixed")
+    value: int = Field(description="Percent (0-100) or minor currency units")
+    min_order: int
+    expires_at: Optional[datetime] = None
+
+
 class PlaceOrderIn(BaseModel):
     address_id: int
     payment_method: PaymentMethod

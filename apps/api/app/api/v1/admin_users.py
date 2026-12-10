@@ -1,4 +1,5 @@
 import math
+import uuid
 from typing import Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query
@@ -55,7 +56,7 @@ def list_users(
 
 
 @router.put("/{user_id}/active", response_model=AdminUserOut, summary="Deactivate or reactivate an account")
-def set_active(user_id: int, body: UserActiveIn, admin: User = Depends(require_admin), db: Session = Depends(get_db)):
+def set_active(user_id: uuid.UUID, body: UserActiveIn, admin: User = Depends(require_admin), db: Session = Depends(get_db)):
     user = db.get(User, user_id)
     if not user:
         raise HTTPException(404, "User not found")

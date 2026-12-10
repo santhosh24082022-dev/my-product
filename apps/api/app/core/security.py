@@ -1,3 +1,4 @@
+import uuid
 from datetime import datetime, timedelta, timezone
 import hashlib
 import hmac
@@ -21,21 +22,29 @@ def as_aware(dt: datetime) -> datetime:
     return dt if dt.tzinfo else dt.replace(tzinfo=timezone.utc)
 
 
-def create_access_token(user_id: int, role: str) -> str:
+def create_access_token(user_id: uuid.UUID, role: str) -> str:
     exp = utcnow() + timedelta(minutes=settings.access_token_expire_minutes)
     return jwt.encode(
         {"sub": str(user_id), "role": role, "typ": "access", "exp": exp}, settings.secret_key, algorithm=ALGORITHM
     )
 
 
-def decode_access_token(token: str) -> int:
+def _subject(payload: dict) -> uuid.UUID:
+    """Tokens issued before user IDs became UUIDs carry a number here: treat them as invalid, not as a crash."""
+    try:
+        return uuid.UUID(payload["sub"])
+    except (KeyError, ValueError, TypeError, AttributeError):
+        raise jwt.InvalidTokenError("bad subject")
+
+
+def decode_access_token(token: str) -> uuid.UUID:
     payload = jwt.decode(token, settings.secret_key, algorithms=[ALGORITHM])
     if payload.get("typ") != "access":
         raise jwt.InvalidTokenError("wrong token type")
-    return int(payload["sub"])
+    return _subject(payload)
 
 
-def create_refresh_token(user_id: int, jti: str) -> Tuple[str, datetime]:
+def create_refresh_token(user_id: uuid.UUID, jti: str) -> Tuple[str, datetime]:
     exp = utcnow() + timedelta(days=settings.refresh_token_expire_days)
     token = jwt.encode(
         {"sub": str(user_id), "jti": jti, "typ": "refresh", "exp": exp}, settings.secret_key, algorithm=ALGORITHM
@@ -43,11 +52,11 @@ def create_refresh_token(user_id: int, jti: str) -> Tuple[str, datetime]:
     return token, exp
 
 
-def decode_refresh_token(token: str) -> Tuple[int, str]:
+def decode_refresh_token(token: str) -> Tuple[uuid.UUID, str]:
     payload = jwt.decode(token, settings.secret_key, algorithms=[ALGORITHM])
     if payload.get("typ") != "refresh":
         raise jwt.InvalidTokenError("wrong token type")
-    return int(payload["sub"]), payload["jti"]
+    return _subject(payload), payload["jti"]
 
 
 def create_challenge_token(jti: str) -> Tuple[str, datetime]:

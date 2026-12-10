@@ -1,3 +1,4 @@
+import uuid
 from datetime import datetime
 from typing import List, Literal, Optional
 
@@ -46,7 +47,7 @@ class MyReviewOut(BaseModel):
 class AdminReviewOut(ReviewOut):
     product_id: int
     product_name: str
-    user_id: int
+    user_id: uuid.UUID
 
 
 class AdminReviewPage(BaseModel):

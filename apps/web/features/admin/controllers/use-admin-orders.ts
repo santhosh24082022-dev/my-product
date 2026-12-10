@@ -64,7 +64,7 @@ export function useAdminUserList() {
     list, q, setQ, role, page, setPage, toggling: toggle.isPending,
     setRole: (r: "" | "admin" | "user") => { setRole(r); setPage(1); },
     search: () => { setApplied(q.trim()); setPage(1); },
-    setActive: (userId: number, is_active: boolean) =>
+    setActive: (userId: string, is_active: boolean) =>
       toggle.mutate(
         { userId, data: { is_active } },
         { onSuccess: () => { toast.success(is_active ? "Account reactivated" : "Account deactivated"); void invalidateOps(qc); }, onError: (e) => toast.error(errorMessage(e)) },

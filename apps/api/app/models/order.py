@@ -1,7 +1,8 @@
+import uuid
 from datetime import datetime
 from typing import List, Optional
 
-from sqlalchemy import JSON, DateTime, ForeignKey, Integer, String, Text, func
+from sqlalchemy import DateTime, ForeignKey, func, Integer, JSON, String, Text, Uuid
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db.base import Base
@@ -11,7 +12,7 @@ class Order(Base):
     __tablename__ = "orders"
 
     id: Mapped[int] = mapped_column(primary_key=True)
-    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id"), index=True)
     # pending | paid | processing | shipped | delivered | cancelled
     status: Mapped[str] = mapped_column(String(20), default="pending", index=True)
     subtotal: Mapped[int] = mapped_column(Integer)
@@ -22,7 +23,7 @@ class Order(Base):
     coupon_code: Mapped[Optional[str]] = mapped_column(String(40))
     payment_method: Mapped[str] = mapped_column(String(10))  # stripe | cod
     address: Mapped[dict] = mapped_column(JSON)  # snapshot of delivery address
-    idempotency_key: Mapped[Optional[str]] = mapped_column(String(64), unique=True)  # blocks duplicate orders
+    idempotency_key: Mapped[Optional[str]] = mapped_column(String(100), unique=True)  # blocks duplicate orders
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
     items: Mapped[List["OrderItem"]] = relationship(back_populates="order", cascade="all, delete-orphan")

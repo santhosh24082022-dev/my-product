@@ -10,7 +10,7 @@ export interface AdminUserOut {
   created_at: string;
   email: string | null;
   full_name: string | null;
-  id: number;
+  id: string;
   is_active: boolean;
   order_count: number;
   phone: string | null;

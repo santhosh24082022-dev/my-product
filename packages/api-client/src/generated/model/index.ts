@@ -39,6 +39,7 @@ export * from './couponBase';
 export * from './couponBaseDiscountType';
 export * from './couponCreate';
 export * from './couponCreateDiscountType';
+export * from './couponOfferOut';
 export * from './couponOut';
 export * from './couponOutDiscountType';
 export * from './customerRef';

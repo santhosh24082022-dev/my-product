@@ -9,6 +9,6 @@
 export interface CustomerRef {
   email: string | null;
   full_name: string | null;
-  id: number;
+  id: string;
   phone: string | null;
 }

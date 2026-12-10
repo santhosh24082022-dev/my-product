@@ -5,6 +5,7 @@ from datetime import timedelta
 from typing import Optional
 
 import jwt
+from fastapi.responses import JSONResponse
 from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from sqlalchemy import func, select, update
 from sqlalchemy.exc import IntegrityError
@@ -76,7 +77,7 @@ def _clear_session(response: Response) -> None:
     response.delete_cookie(settings.refresh_cookie_name, path="/")
 
 
-def _revoke_all(db: Session, user_id: int) -> None:
+def _revoke_all(db: Session, user_id: uuid.UUID) -> None:
     db.execute(
         update(RefreshToken)
         .where(RefreshToken.user_id == user_id, RefreshToken.revoked_at.is_(None))
@@ -316,6 +317,14 @@ def reset_password(data: ResetPasswordIn, request: Request, response: Response, 
     return MessageOut(message="Your password has been changed. Please sign in.")
 
 
+def _session_ended(detail: str) -> JSONResponse:
+    """401 that also clears both session cookies. (Cookies set on the injected `response` are lost when an
+    HTTPException is raised, so a dead session would otherwise be retried on every request.)"""
+    res = JSONResponse({"detail": detail}, status_code=401)
+    _clear_session(res)
+    return res
+
+
 @router.post("/refresh", response_model=UserOut, dependencies=[Depends(rate_limit)])
 def refresh(request: Request, response: Response, db: Session = Depends(get_db)):
     """Rotate the refresh token and issue a new access token. A reused (already rotated) token revokes the session."""
@@ -325,24 +334,23 @@ def refresh(request: Request, response: Response, db: Session = Depends(get_db))
     try:
         user_id, jti = decode_refresh_token(raw)
     except (jwt.PyJWTError, KeyError, ValueError):
-        _clear_session(response)
-        raise HTTPException(401, "Invalid or expired session")
+        return _session_ended("Invalid or expired session")
 
     row = db.scalar(select(RefreshToken).where(RefreshToken.jti == jti, RefreshToken.user_id == user_id))
     if row is None:
-        raise HTTPException(401, "Invalid or expired session")
+        return _session_ended("Invalid or expired session")
     now = utcnow()
     if row.revoked_at is not None:
         recently_rotated = row.replaced_by and now - as_aware(row.revoked_at) <= timedelta(seconds=settings.refresh_reuse_grace_seconds)
         if not recently_rotated:  # replay of an old token: assume theft, end every session of this user
             _revoke_all(db, user_id)
-        raise HTTPException(401, "Invalid or expired session")
+        return _session_ended("Invalid or expired session")
     if as_aware(row.expires_at) <= now:
-        raise HTTPException(401, "Invalid or expired session")
+        return _session_ended("Invalid or expired session")
 
     user = db.get(User, user_id)
     if not user or not user.is_active:
-        raise HTTPException(401, "Account not found or deactivated")
+        return _session_ended("Account not found or deactivated")
 
     new_jti = uuid.uuid4().hex
     row.revoked_at, row.replaced_by = now, new_jti

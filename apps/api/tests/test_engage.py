@@ -124,3 +124,16 @@ def test_admin_made_coupon_works_at_checkout_and_locks_deletion(client, db, admi
     assert client.post("/api/v1/checkout/quote", json={"coupon_code": "WELCOME"}, headers=me).status_code == 422  # fully redeemed
     expired = coupon(client, h, code="OLD", expires_at=(datetime.now(timezone.utc) - timedelta(days=1)).isoformat()).json()
     assert client.post("/api/v1/checkout/quote", json={"coupon_code": "OLD"}, headers=me).status_code == 422
+
+
+def test_customers_see_only_usable_coupons(client, admin, me):
+    h = admin[0]
+    past = (datetime.now(timezone.utc) - timedelta(days=1)).isoformat()
+    coupon(client, h, code="LIVE10")
+    coupon(client, h, code="OLD", expires_at=past)
+    coupon(client, h, code="OFF", is_active=False)
+    r = client.get("/api/v1/checkout/coupons", headers=me)
+    assert r.status_code == 200
+    assert [c["code"] for c in r.json()] == ["LIVE10"]
+    assert set(r.json()[0]) == {"code", "discount_type", "value", "min_order", "expires_at"}  # no usage counters leak
+    assert client.get("/api/v1/checkout/coupons").status_code == 401

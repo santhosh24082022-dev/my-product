@@ -1,3 +1,4 @@
+import uuid
 from datetime import datetime
 from typing import List, Literal, Optional
 
@@ -12,7 +13,7 @@ OrderStatus = Literal["pending", "paid", "processing", "shipped", "delivered", "
 
 class CustomerRef(BaseModel):
     model_config = CFG
-    id: int
+    id: uuid.UUID
     full_name: Optional[str] = None
     phone: Optional[str] = None
     email: Optional[str] = None
@@ -52,7 +53,7 @@ class OrderStatusIn(BaseModel):
 
 class AdminUserOut(BaseModel):
     model_config = CFG
-    id: int
+    id: uuid.UUID
     full_name: Optional[str] = None
     phone: Optional[str] = None
     email: Optional[str] = None

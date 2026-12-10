@@ -9,14 +9,13 @@ import {
   errorMessage,
   useOrdersCheckoutConfig,
   useOrdersPlaceOrder,
-  useOrdersQuote,
   type PlaceOrderInPaymentMethod,
-  type QuoteOut,
 } from "@repo/api-client";
 import { ROUTES } from "@repo/config";
 import { invalidateShop, invalidateStock } from "../invalidate";
 import { useAddresses } from "./use-addresses";
 import { useCart } from "./use-cart";
+import { useCoupon } from "./use-coupon";
 
 const newKey = () => (typeof crypto !== "undefined" && crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2)}`);
 
@@ -29,14 +28,11 @@ export function useCheckoutController() {
   // One key per checkout attempt: a double-click or retry can never create two orders.
   const [idempotencyKey, setIdempotencyKey] = useState(newKey);
   const place = useOrdersPlaceOrder({ request: { headers: { "Idempotency-Key": idempotencyKey } } });
-  const quoteMutation = useOrdersQuote();
 
   const [addressId, setAddressId] = useState<number | null>(null);
   const [method, setMethod] = useState<PlaceOrderInPaymentMethod>("cod");
-  const [couponInput, setCouponInput] = useState("");
-  const [coupon, setCoupon] = useState<string | null>(null);
-  const [couponError, setCouponError] = useState<string | null>(null);
-  const [quote, setQuote] = useState<QuoteOut | null>(null);
+  const cp = useCoupon();
+  const { coupon, setCoupon, quote, setQuote, error: couponError, setError: setCouponError, quoteMutation } = cp;
   const redirecting = useRef(false);
   const [placedOrderId, setPlacedOrderId] = useState<number | null>(null); // set once the order exists, while we navigate to it
 
@@ -61,19 +57,6 @@ export function useCheckoutController() {
     );
   }, [subtotalKey, coupon, requote]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const applyCoupon = () => {
-    const code = couponInput.trim();
-    if (!code) return;
-    quoteMutation.mutate(
-      { data: { coupon_code: code } },
-      {
-        onSuccess: (q) => { setCoupon(q.coupon_code ?? null); setQuote(q); setCouponError(null); toast.success("Coupon applied"); },
-        onError: (e) => setCouponError(errorMessage(e)),
-      },
-    );
-  };
-  const removeCoupon = () => { setCoupon(null); setCouponInput(""); setCouponError(null); };
-
   const stripeEnabled = config.data?.stripe_enabled ?? false;
   const method_ = method === "stripe" && !stripeEnabled ? "cod" : method;
   const canPlace = !!cart && cart.items.length > 0 && !cart.has_issues && addressId !== null && !!quote && !place.isPending && !redirecting.current;
@@ -85,6 +68,7 @@ export function useCheckoutController() {
       {
         onSuccess: (res) => {
           redirecting.current = true;
+          setCoupon(null); // the code is used up with this order
           setPlacedOrderId(res.order.id);
           invalidateShop(qc);
           invalidateStock(qc);
@@ -103,7 +87,7 @@ export function useCheckoutController() {
   return {
     cart, cartPending, addresses: addr.addresses, addressesPending: addr.isPending, addr,
     addressId, setAddressId, method: method_, setMethod, stripeEnabled,
-    couponInput, setCouponInput, coupon, couponError, applyCoupon, removeCoupon, applying: quoteMutation.isPending,
+    couponInput: cp.input, setCouponInput: cp.setInput, coupon, couponError, applyCoupon: cp.apply, removeCoupon: cp.remove, applying: cp.applying,
     quote, placing: place.isPending, canPlace, placeOrder, placedOrderId,
   };
 }

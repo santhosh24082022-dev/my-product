@@ -1,16 +1,74 @@
 "use client";
 
+import { useEffect } from "react";
 import Link from "next/link";
 import { Minus, Plus, Trash2 } from "lucide-react";
 import { ROUTES } from "@repo/config";
-import { buttonClasses } from "@repo/ui/button";
+import { errorMessage, useOrdersAvailableCoupons, type CouponOfferOut } from "@repo/api-client";
+import { Button, buttonClasses } from "@repo/ui/button";
 import { Card } from "@repo/ui/card";
+import { Input } from "@repo/ui/input";
 import { Skeleton } from "@repo/ui/skeleton";
 import { formatPrice } from "../../../lib/money";
 import { useAuthGuard } from "../../auth/controllers/use-auth-guard";
 import { ProductImage } from "../../catalog/views/ui";
 import { useCartLines } from "../controllers/use-cart";
+import { useCoupon } from "../controllers/use-coupon";
 import { EmptyState, PageShell, Row } from "./ui";
+
+const offerText = (o: CouponOfferOut) =>
+  `${o.discount_type === "percent" ? `${o.value}% off` : `${formatPrice(o.value)} off`}${o.min_order > 0 ? ` over ${formatPrice(o.min_order)}` : ""}`;
+
+/** Coupon box + price breakdown for the cart; the applied code carries over to checkout. */
+function CartCoupon({ subtotal }: { subtotal: number }) {
+  const c = useCoupon();
+  const { coupon, setCoupon, setQuote, setError, quoteMutation } = c;
+  const { mutate: requote } = quoteMutation;
+  const offers = useOrdersAvailableCoupons().data ?? [];
+
+  // Re-price whenever the cart total changes, and drop the code if it stopped being valid.
+  useEffect(() => {
+    if (!coupon) return;
+    requote(
+      { data: { coupon_code: coupon } },
+      {
+        onSuccess: (q) => { setQuote(q); setError(null); },
+        onError: (e) => { setCoupon(null); setQuote(null); setError(errorMessage(e)); },
+      },
+    );
+  }, [subtotal, coupon]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  return (
+    <div className="space-y-1.5">
+      {coupon ? (
+        <div className="flex items-center justify-between rounded-lg bg-emerald-500/10 px-3 py-2 text-sm">
+          <span><strong>{coupon}</strong> applied</span>
+          <button type="button" onClick={c.remove} className="text-muted-foreground hover:underline">Remove</button>
+        </div>
+      ) : (
+        <form onSubmit={(e) => { e.preventDefault(); c.apply(); }} className="flex gap-2">
+          <Input aria-label="Coupon code" placeholder="Coupon code" value={c.input} onChange={(e) => c.setInput(e.target.value)} className="uppercase" />
+          <Button type="submit" variant="outline" loading={c.applying} disabled={!c.input.trim()}>Apply</Button>
+        </form>
+      )}
+      {!coupon && offers.length > 0 && (
+        <ul className="flex flex-wrap gap-2 pt-1" aria-label="Available coupons">
+          {offers.map((o) => (
+            <li key={o.code}>
+              <button type="button" onClick={() => c.apply(o.code)} disabled={c.applying}
+                className="rounded-lg border border-dashed border-primary/60 px-2.5 py-1.5 text-left text-xs hover:bg-primary/10 disabled:opacity-50">
+                <span className="block font-mono font-semibold">{o.code}</span>
+                <span className="text-muted-foreground">{offerText(o)}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+      {c.error && <p role="alert" className="text-sm text-destructive">{c.error}</p>}
+      {coupon && c.quote && c.quote.discount > 0 && <Row label="Discount" value={`− ${formatPrice(c.quote.discount)}`} />}
+    </div>
+  );
+}
 
 const stepper = "grid size-8 place-items-center rounded-md border border-border hover:bg-muted disabled:pointer-events-none disabled:opacity-40";
 
@@ -65,7 +123,8 @@ export function CartView() {
         <Card className="h-fit space-y-3">
           <h2 className="font-semibold">Order summary</h2>
           <Row label="Subtotal" value={formatPrice(cart.subtotal)} />
-          <p className="text-xs text-muted-foreground">Shipping and coupons are applied at checkout.</p>
+          <CartCoupon subtotal={cart.subtotal} />
+          <p className="text-xs text-muted-foreground">Shipping is calculated at checkout.</p>
           {cart.has_issues && <p role="alert" className="text-sm text-destructive">Fix the highlighted items to continue.</p>}
           {cart.has_issues ? (
             <button type="button" disabled className={buttonClasses("primary")}>Proceed to checkout</button>

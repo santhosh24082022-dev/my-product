@@ -26,6 +26,7 @@ import type {
 
 import type {
   CheckoutConfigOut,
+  CouponOfferOut,
   HTTPValidationError,
   OrderOut,
   OrderPage,
@@ -139,6 +140,98 @@ export function useOrdersCheckoutConfig<TData = Awaited<ReturnType<typeof orders
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
   const queryOptions = getOrdersCheckoutConfigQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * @summary Coupons the customer can use right now
+ */
+export const ordersAvailableCoupons = (
+
+ options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
+) => {
+
+
+      return apiRequest<CouponOfferOut[]>(
+      {url: `/api/v1/checkout/coupons`, method: 'GET', signal
+    },
+      options);
+    }
+
+
+
+
+export const getOrdersAvailableCouponsQueryKey = () => {
+    return [
+    `/api/v1/checkout/coupons`
+    ] as const;
+    }
+
+
+export const getOrdersAvailableCouponsQueryOptions = <TData = Awaited<ReturnType<typeof ordersAvailableCoupons>>, TError = unknown>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof ordersAvailableCoupons>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getOrdersAvailableCouponsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof ordersAvailableCoupons>>> = ({ signal }) => ordersAvailableCoupons(requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof ordersAvailableCoupons>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type OrdersAvailableCouponsQueryResult = NonNullable<Awaited<ReturnType<typeof ordersAvailableCoupons>>>
+export type OrdersAvailableCouponsQueryError = unknown
+
+
+/** @summary Coupons the customer can use right now */
+export function useOrdersAvailableCoupons<TData = Awaited<ReturnType<typeof ordersAvailableCoupons>>, TError = unknown>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof ordersAvailableCoupons>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof ordersAvailableCoupons>>,
+          TError,
+          Awaited<ReturnType<typeof ordersAvailableCoupons>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Coupons the customer can use right now */
+export function useOrdersAvailableCoupons<TData = Awaited<ReturnType<typeof ordersAvailableCoupons>>, TError = unknown>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof ordersAvailableCoupons>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof ordersAvailableCoupons>>,
+          TError,
+          Awaited<ReturnType<typeof ordersAvailableCoupons>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Coupons the customer can use right now */
+export function useOrdersAvailableCoupons<TData = Awaited<ReturnType<typeof ordersAvailableCoupons>>, TError = unknown>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof ordersAvailableCoupons>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Coupons the customer can use right now */
+export function useOrdersAvailableCoupons<TData = Awaited<ReturnType<typeof ordersAvailableCoupons>>, TError = unknown>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof ordersAvailableCoupons>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getOrdersAvailableCouponsQueryOptions(options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 

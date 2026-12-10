@@ -1,3 +1,4 @@
+import uuid
 from datetime import datetime, timezone
 
 import pytest
@@ -111,7 +112,7 @@ def test_users_list_and_deactivate(client, db, admin, me, shirt):
     assert client.get("/api/v1/admin/users?role=root", headers=h).status_code == 422
 
     assert client.put(f"/api/v1/admin/users/{adm.id}/active", json={"is_active": False}, headers=h).status_code == 409
-    db.add(RefreshToken(user_id=cust["id"], jti="j1", expires_at=datetime(2099, 1, 1, tzinfo=timezone.utc)))
+    db.add(RefreshToken(user_id=uuid.UUID(cust["id"]), jti="j1", expires_at=datetime(2099, 1, 1, tzinfo=timezone.utc)))
     db.commit()
     r = client.put(f"/api/v1/admin/users/{cust['id']}/active", json={"is_active": False}, headers=h)
     assert r.status_code == 200 and r.json()["is_active"] is False
@@ -119,7 +120,9 @@ def test_users_list_and_deactivate(client, db, admin, me, shirt):
     db.expire_all()
     assert db.query(RefreshToken).filter_by(jti="j1").one().revoked_at is not None
     assert client.put(f"/api/v1/admin/users/{cust['id']}/active", json={"is_active": True}, headers=h).json()["is_active"] is True
-    assert client.put("/api/v1/admin/users/999/active", json={"is_active": True}, headers=h).status_code == 404
+    assert client.put(f"/api/v1/admin/users/{uuid.uuid4()}/active", json={"is_active": True}, headers=h).status_code == 404
+    assert client.put("/api/v1/admin/users/999/active", json={"is_active": True}, headers=h).status_code == 422  # ids are UUIDs now
+    assert uuid.UUID(cust["id"]).version == 4  # never a guessable sequence number
 
 
 def test_overview_numbers(client, db, admin, me, shirt, shoe):

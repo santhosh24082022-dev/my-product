@@ -517,8 +517,9 @@
             "title": "Title"
           },
           "user_id": {
+            "format": "uuid",
             "title": "User Id",
-            "type": "integer"
+            "type": "string"
           }
         },
         "required": [
@@ -596,8 +597,9 @@
             "title": "Full Name"
           },
           "id": {
+            "format": "uuid",
             "title": "Id",
-            "type": "integer"
+            "type": "string"
           },
           "is_active": {
             "title": "Is Active",
@@ -1168,6 +1170,50 @@
         "title": "CouponCreate",
         "type": "object"
       },
+      "CouponOfferOut": {
+        "description": "A coupon a customer can use right now (the code is the only thing they need to type).",
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "discount_type": {
+            "description": "percent | fixed",
+            "title": "Discount Type",
+            "type": "string"
+          },
+          "expires_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expires At"
+          },
+          "min_order": {
+            "title": "Min Order",
+            "type": "integer"
+          },
+          "value": {
+            "description": "Percent (0-100) or minor currency units",
+            "title": "Value",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "code",
+          "discount_type",
+          "value",
+          "min_order",
+          "expires_at"
+        ],
+        "title": "CouponOfferOut",
+        "type": "object"
+      },
       "CouponOut": {
         "properties": {
           "code": {
@@ -1272,8 +1318,9 @@
             "title": "Full Name"
           },
           "id": {
+            "format": "uuid",
             "title": "Id",
-            "type": "integer"
+            "type": "string"
           },
           "phone": {
             "anyOf": [
@@ -2445,8 +2492,9 @@
             "title": "Full Name"
           },
           "id": {
+            "format": "uuid",
             "title": "Id",
-            "type": "integer"
+            "type": "string"
           },
           "is_active": {
             "title": "Is Active",
@@ -3967,8 +4015,9 @@
             "name": "user_id",
             "required": true,
             "schema": {
+              "format": "uuid",
               "title": "User Id",
-              "type": "integer"
+              "type": "string"
             }
           }
         ],
@@ -4868,6 +4917,36 @@
           }
         },
         "summary": "Public checkout options",
+        "tags": [
+          "orders"
+        ]
+      }
+    },
+    "/api/v1/checkout/coupons": {
+      "get": {
+        "operationId": "orders_available_coupons",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/CouponOfferOut"
+                  },
+                  "title": "Response Orders Available Coupons",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Coupons the customer can use right now",
         "tags": [
           "orders"
         ]

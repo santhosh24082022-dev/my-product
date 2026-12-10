@@ -151,7 +151,7 @@ export function useAdminUsersListUsers<TData = Awaited<ReturnType<typeof adminUs
  * @summary Deactivate or reactivate an account
  */
 export const adminUsersSetActive = (
-    userId: number,
+    userId: string,
     userActiveIn: UserActiveIn,
  options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
 ) => {
@@ -200,7 +200,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type AdminUsersSetActiveMutationResult = NonNullable<Awaited<ReturnType<typeof adminUsersSetActive>>>
     export type AdminUsersSetActiveMutationBody = UserActiveIn
     export type AdminUsersSetActiveMutationError = HTTPValidationError
-    export type AdminUsersSetActiveMutationVariables = {userId: number;data: UserActiveIn}
+    export type AdminUsersSetActiveMutationVariables = {userId: string;data: UserActiveIn}
 
     /** @summary Deactivate or reactivate an account */
 export const useAdminUsersSetActive = <TError = HTTPValidationError,

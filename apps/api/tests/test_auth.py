@@ -457,3 +457,14 @@ def test_rate_limit_returns_429(client, monkeypatch):
     monkeypatch.setattr(settings, "auth_rate_limit_per_minute", 3)
     codes = [sign_in(client).status_code for _ in range(5)]
     assert codes[:3] == [401, 401, 401] and codes[3:] == [429, 429]
+
+
+def test_dead_refresh_token_clears_the_session_cookies(client):
+    import jwt as pyjwt
+    from app.core.config import settings
+    old = pyjwt.encode({"sub": "5", "jti": "x", "typ": "refresh", "exp": 4102444800}, settings.secret_key, algorithm="HS256")  # pre-UUID token
+    set_refresh(client, old)
+    r = client.post("/api/v1/auth/refresh")
+    assert r.status_code == 401
+    cleared = " ".join(r.headers.get_list("set-cookie"))
+    assert "refresh_token=" in cleared and "access_token=" in cleared and "Max-Age=0" in cleared  # browser drops them: no retry loop

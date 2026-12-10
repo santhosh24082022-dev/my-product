@@ -1,3 +1,4 @@
+import uuid
 from typing import Literal, Optional
 
 from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator
@@ -52,7 +53,7 @@ class ChallengeOut(BaseModel):
 
 class UserOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
-    id: int
+    id: uuid.UUID
     phone: Optional[str] = None
     email: Optional[EmailStr] = None
     full_name: Optional[str] = None
