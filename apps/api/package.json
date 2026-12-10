@@ -1,0 +1,15 @@
+{
+  "name": "api",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "EXPORT_OPENAPI=true ./.venv/bin/uvicorn app.main:app --reload --port 8000",
+    "openapi": "./.venv/bin/python -m scripts.export_openapi",
+    "start": "./.venv/bin/uvicorn app.main:app --port 8000",
+    "setup": "python3 -m venv .venv && ./.venv/bin/pip install -r requirements.txt",
+    "db:up": "docker compose up -d db",
+    "db:migrate": "./.venv/bin/alembic upgrade head",
+    "db:revision": "./.venv/bin/alembic revision --autogenerate -m",
+    "test": "./.venv/bin/python -m pytest -q"
+  }
+}

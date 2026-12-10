@@ -1,0 +1,5 @@
+{
+  "extends": "@repo/typescript-config/nextjs.json",
+  "compilerOptions": { "strictNullChecks": true, "plugins": [] },
+  "include": ["src"]
+}
